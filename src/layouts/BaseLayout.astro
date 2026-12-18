@@ -1,0 +1,65 @@
+---
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '@/styles/global.css';
+
+import Topbar from '@/components/layout/Topbar';
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: 'inicio' | 'licao' | 'revisao' | 'progresso' | 'glossario' | 'equivocos';
+  showMenuButton?: boolean;
+  fullWidth?: boolean;
+}
+
+const {
+  title,
+  description = 'Margem — estude microeconomia e macroeconomia com diagramas interativos passo a passo e ciência da aprendizagem.',
+  activeNav = 'inicio',
+  showMenuButton = false,
+  fullWidth = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · Margem</title>
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('margem:theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body class="bg-paper text-ink min-h-dvh flex flex-col">
+    <a
+      href="#conteudo-principal"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-lg focus:bg-sheet focus:text-ink focus:border focus:border-line-strong"
+    >
+      Pular para o conteúdo
+    </a>
+
+    <Topbar client:load activeNav={activeNav} showMenuButton={showMenuButton} />
+
+    <div
+      id="conteudo-principal"
+      class={fullWidth ? 'flex-1 flex flex-col min-h-0' : 'flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8'}
+    >
+      <slot />
+    </div>
+  </body>
+</html>

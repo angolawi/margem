@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-serif: "Newsreader Variable", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-paper: var(--bg-paper);
+  --color-sheet: var(--bg-sheet);
+  --color-panel: var(--bg-panel);
+  --color-panel-hover: var(--bg-panel-hover);
+  --color-ink: var(--text-ink);
+  --color-ink-soft: var(--text-ink-soft);
+  --color-muted: var(--text-muted);
+  --color-line: var(--border-line);
+  --color-line-strong: var(--border-line-strong);
+
+  --color-demand: var(--accent-demand);
+  --color-demand-soft: var(--accent-demand-soft);
+  --color-demand-line: var(--accent-demand-line);
+
+  --color-supply: var(--accent-supply);
+  --color-supply-soft: var(--accent-supply-soft);
+  --color-supply-line: var(--accent-supply-line);
+
+  --color-eq: var(--accent-eq);
+  --color-eq-soft: var(--accent-eq-soft);
+  --color-eq-line: var(--accent-eq-line);
+
+  --color-warn: var(--accent-warn);
+  --color-warn-soft: var(--accent-warn-soft);
+  --color-warn-line: var(--accent-warn-line);
+
+  --color-danger: var(--accent-danger);
+  --color-danger-soft: var(--accent-danger-soft);
+  --color-danger-line: var(--accent-danger-line);
+}
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces — warm ivory notebook */
+  --bg-paper: #F7F1E6;
+  --bg-sheet: #FFFDF8;
+  --bg-panel: #EFE7D8;
+  --bg-panel-hover: #E7DCC8;
+
+  /* Typography — espresso ink (WCAG AA/AAA on #F7F1E6 & #FFFDF8) */
+  --text-ink: #1C1814;
+  --text-ink-soft: #362F28;
+  --text-muted: #5C5349;
+
+  /* Borders */
+  --border-line: #D8CEBC;
+  --border-line-strong: #B6A994;
+  --stroke-ink: #241F1A;
+
+  /* Economic semantics — all foregrounds >= 4.5:1 on their soft & sheet surfaces */
+  --accent-demand: #184980;
+  --accent-demand-soft: #DFEAF7;
+  --accent-demand-line: #8CB2DC;
+
+  --accent-supply: #A63F1F;
+  --accent-supply-soft: #F9E3DA;
+  --accent-supply-line: #E09C84;
+
+  --accent-eq: #236140;
+  --accent-eq-soft: #DCEEE3;
+  --accent-eq-line: #8AC2A1;
+
+  --accent-warn: #8A4B06;
+  --accent-warn-soft: #FBECCF;
+  --accent-warn-line: #E0B56E;
+
+  --accent-danger: #9B1F32;
+  --accent-danger-soft: #F9DDE1;
+  --accent-danger-line: #DF939E;
+
+  /* Tactile shadows */
+  --shadow-card: 0 1px 0 rgba(28, 24, 20, 0.04), 0 8px 20px -14px rgba(28, 24, 20, 0.22);
+  --shadow-tactile: 0 2px 0 var(--stroke-ink);
+  --shadow-tactile-sm: 0 1.5px 0 var(--stroke-ink);
+  --grid-dot: rgba(28, 24, 20, 0.09);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg-paper: #141210;
+  --bg-sheet: #1C1916;
+  --bg-panel: #24201C;
+  --bg-panel-hover: #2E2924;
+
+  --text-ink: #F3ECE2;
+  --text-ink-soft: #DDD3C5;
+  --text-muted: #B1A596;
+
+  --border-line: #363029;
+  --border-line-strong: #52493F;
+  --stroke-ink: #E8DFD2;
+
+  --accent-demand: #7BB4F0;
+  --accent-demand-soft: #172A40;
+  --accent-demand-line: #2F5B8C;
+
+  --accent-supply: #F29574;
+  --accent-supply-soft: #3B1F16;
+  --accent-supply-line: #85432C;
+
+  --accent-eq: #79D29F;
+  --accent-eq-soft: #163022;
+  --accent-eq-line: #2E6E4B;
+
+  --accent-warn: #F0B65B;
+  --accent-warn-soft: #36250D;
+  --accent-warn-line: #7D5419;
+
+  --accent-danger: #F28898;
+  --accent-danger-soft: #3A161D;
+  --accent-danger-line: #873241;
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03), 0 12px 26px -14px rgba(0, 0, 0, 0.7);
+  --shadow-tactile: 0 2px 0 rgba(0, 0, 0, 0.75);
+  --shadow-tactile-sm: 0 1.5px 0 rgba(0, 0, 0, 0.75);
+  --grid-dot: rgba(243, 236, 226, 0.08);
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--bg-paper);
+  color: var(--text-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--bg-paper);
+  color: var(--text-ink);
+  overflow-x: clip;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.02em;
+}
+
+/* Subtle notebook/dot background for diagram stage */
+.stage-grid {
+  background-image:
+    radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.card-sheet {
+  background-color: var(--bg-sheet);
+  border: 1px solid var(--border-line);
+  box-shadow: var(--shadow-card);
+  border-radius: 14px;
+}
+
+.btn-tactile {
+  border: 1.5px solid var(--stroke-ink);
+  box-shadow: var(--shadow-tactile-sm);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-tactile);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.btn-tactile:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Accessible focus ring */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-demand);
+  outline-offset: 2px;
+}
+
+/* Thin custom scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-line-strong) transparent;
+}
+
+/* Range slider styling */
+input[type="range"].econ-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-line);
+  cursor: pointer;
+}
+
+input[type="range"].econ-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--bg-sheet);
+  border: 2px solid var(--stroke-ink);
+  box-shadow: 0 1px 0 var(--stroke-ink);
+}
+
+input[type="range"].econ-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--bg-sheet);
+  border: 2px solid var(--stroke-ink);
+  box-shadow: 0 1px 0 var(--stroke-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

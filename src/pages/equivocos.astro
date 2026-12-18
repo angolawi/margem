@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import MisconceptionBrowser from '@/components/misconceptions/MisconceptionBrowser';
+---
+
+<BaseLayout title="Equívocos comuns" activeNav="equivocos">
+  <MisconceptionBrowser client:load />
+</BaseLayout>

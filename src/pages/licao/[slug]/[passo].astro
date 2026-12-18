@@ -1,0 +1,38 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LessonWorkspace from '@/components/lesson/LessonWorkspace';
+import { getAllReadyLessons } from '@/data/lessons';
+import { getLessonMeta } from '@/data/curriculum';
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const lesson of getAllReadyLessons()) {
+    const meta = getLessonMeta(lesson.slug)!;
+    for (const step of lesson.steps) {
+      paths.push({
+        params: { slug: lesson.slug, passo: String(step.number) },
+        props: { lesson, meta, stepNumber: step.number },
+      });
+    }
+  }
+  return paths;
+}
+
+const { lesson, meta, stepNumber } = Astro.props;
+---
+
+<BaseLayout
+  title={`${meta.title} · Passo ${stepNumber}`}
+  description={meta.subtitle}
+  activeNav="licao"
+  showMenuButton
+  fullWidth
+>
+  <LessonWorkspace
+    client:load
+    meta={meta}
+    lesson={lesson}
+    initialStage="diagrama"
+    initialStep={stepNumber}
+  />
+</BaseLayout>

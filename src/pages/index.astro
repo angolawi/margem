@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomeDashboard from '@/components/home/HomeDashboard';
+---
+
+<BaseLayout title="Início" activeNav="inicio">
+  <HomeDashboard client:load />
+</BaseLayout>

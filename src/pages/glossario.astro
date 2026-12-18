@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import GlossaryBrowser from '@/components/glossary/GlossaryBrowser';
+---
+
+<BaseLayout title="Glossário" activeNav="glossario">
+  <GlossaryBrowser client:load />
+</BaseLayout>

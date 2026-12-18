@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LessonWorkspace from '@/components/lesson/LessonWorkspace';
+import { getAllReadyLessons } from '@/data/lessons';
+import { getLessonMeta } from '@/data/curriculum';
+
+export function getStaticPaths() {
+  return getAllReadyLessons().map((lesson) => ({
+    params: { slug: lesson.slug },
+    props: { lesson, meta: getLessonMeta(lesson.slug)! },
+  }));
+}
+
+const { lesson, meta } = Astro.props;
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.subtitle}
+  activeNav="licao"
+  showMenuButton
+  fullWidth
+>
+  <LessonWorkspace
+    client:load
+    meta={meta}
+    lesson={lesson}
+    initialStage="previsao"
+    initialStep={1}
+  />
+</BaseLayout>
