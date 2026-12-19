@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TheoryReader from '@/components/theory/TheoryReader';
+import { getAllReadyTheoryChapters } from '@/data/theory';
+import { getTheoryChapterMeta } from '@/data/theoryCatalog';
+
+export function getStaticPaths() {
+  return getAllReadyTheoryChapters().map((chapter) => ({
+    params: { slug: chapter.slug },
+    props: {
+      chapter,
+      meta: getTheoryChapterMeta(chapter.slug)!,
+    },
+  }));
+}
+
+const { chapter, meta } = Astro.props;
+---
+
+<BaseLayout
+  title={`Cap. ${String(meta.chapterNumber).padStart(2, '0')} · ${meta.title}`}
+  description={meta.subtitle}
+  activeNav="teoria"
+  showMenuButton
+  fullWidth
+>
+  <TheoryReader client:load meta={meta} chapter={chapter} />
+</BaseLayout>

@@ -12,6 +12,16 @@ Site estático em português do Brasil para estudar **microeconomia** e **macroe
 - **Vitest** para testes automatizados do motor de simulação e da repetição espaçada
 - **Persistência 100% local** em `localStorage` com exportar/importar JSON (sem backend e sem login)
 
+## 00. Marco Zero — Capítulos Teóricos (Base Vasconcellos)
+
+Camada de fundamentação teórica tipo livro-texto posicionada **antes** dos laboratórios interativos (`/teoria` e `/teoria/<slug>`), com catálogo estruturado nos 16 capítulos de *Economia: Micro e Macro* (Vasconcellos), deduções algébricas, 6 gráficos analíticos em SVG, quadros comparativos e **26 questões clássicas resolvidas e comentadas alternativa por alternativa (`a`–`e`)** integradas ao algoritmo **SM-2**:
+
+1. **Cap. 01 — Introdução à Economia** (`/teoria/introducao-a-economia` — escassez, bens livres vs. econômicos, sistemas econômicos, 5 funções do mercado, fluxo circular real/monetário e CPP côncava/lei dos custos crescentes, 8 questões comentadas)
+2. **Cap. 02 — Demanda, Oferta e Equilíbrio de Mercado** (`/teoria/demanda-oferta-equilibrio` — cláusula *coeteris paribus*, efeito substituição + efeito renda, bens normais/inferiores/consumo saciado/Giffen, substitutos na produção, movimento vs. deslocamento e equilíbrio algébrico multivariado, 9 questões comentadas)
+3. **Cap. 03 — Elasticidades** (`/teoria/elasticidades-teoria` — elasticidade pontual e no arco, razão geométrica `AC/BA` na reta vs. funções potência isoelásticas, relação analítica com Receita Total, Lei de Engel e oferta linear pela origem, 9 questões comentadas)
+
+Os demais 13 capítulos teóricos (Caps. 04–16: Micro e Macro) já estão estruturados com ementas completas em `src/data/theoryCatalog.ts`.
+
 ## Lições e modelos disponíveis
 
 1. **Escassez, custo de oportunidade e trocas** (`ppf` — Fronteira de Possibilidades de Produção, 9 passos, caso MDIC/Secex 2024)

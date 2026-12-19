@@ -1,27 +1,45 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, ChevronDown, ChevronRight, FileText, Folder, X } from 'lucide-react';
+import {
+  BookMarked,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  FileText,
+  Folder,
+  X,
+} from 'lucide-react';
 import { CURRICULUM, MODULES } from '@/data/curriculum';
+import { THEORY_CHAPTERS } from '@/data/theoryCatalog';
 import { loadState, type UserState } from '@/lib/storage';
 
 interface Props {
   currentSlug?: string;
+  currentTheorySlug?: string;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
 }
 
 const MOBILE_LINKS = [
   { label: 'Trilha', href: '/' },
+  { label: 'Marco Zero', href: '/teoria' },
   { label: 'Revisão', href: '/revisao' },
   { label: 'Progresso', href: '/progresso' },
   { label: 'Glossário', href: '/glossario' },
   { label: 'Equívocos', href: '/equivocos' },
 ];
 
-export default function ChapterTree({ currentSlug, mobileOpen = false, onCloseMobile }: Props) {
+export default function ChapterTree({
+  currentSlug,
+  currentTheorySlug,
+  mobileOpen = false,
+  onCloseMobile,
+}: Props) {
   const [openModules, setOpenModules] = useState<Record<string, boolean>>({
+    '00': true,
     '01': true,
     '02': true,
   });
+  const [showUpcomingTheory, setShowUpcomingTheory] = useState(false);
   const [state, setState] = useState<UserState | null>(null);
 
   useEffect(() => {
@@ -36,6 +54,9 @@ export default function ChapterTree({ currentSlug, mobileOpen = false, onCloseMo
   }, []);
 
   const totalCompleted = CURRICULUM.filter((l) => state?.lessons[l.slug]?.completed).length;
+  const readyTheory = THEORY_CHAPTERS.filter((c) => c.status === 'ready');
+  const upcomingTheory = THEORY_CHAPTERS.filter((c) => c.status !== 'ready');
+  const theoryDone = readyTheory.filter((c) => state?.theory[c.slug]?.completed).length;
 
   const toggleModule = (code: string) => {
     setOpenModules((prev) => ({ ...prev, [code]: !prev[code] }));
@@ -79,11 +100,103 @@ export default function ChapterTree({ currentSlug, mobileOpen = false, onCloseMo
           Currículo
         </span>
         <span className="font-mono text-[11px] text-muted tabular-nums">
-          {CURRICULUM.length} lições
+          Teoria + {CURRICULUM.length} labs
         </span>
       </div>
 
       <nav aria-label="Árvore de capítulos" className="flex-1 overflow-y-auto px-2 pb-3 space-y-2">
+        {/* 00. MARCO ZERO — CAPÍTULOS TEÓRICOS */}
+        <div>
+          <button
+            type="button"
+            onClick={() => toggleModule('00')}
+            aria-expanded={openModules['00']}
+            className="w-full flex items-center justify-between px-1.5 py-1.5 rounded-lg text-xs font-semibold text-ink hover:bg-panel transition-colors"
+          >
+            <span className="flex items-center gap-1.5 truncate">
+              {openModules['00'] ? (
+                <ChevronDown className="w-3.5 h-3.5 text-muted shrink-0" />
+              ) : (
+                <ChevronRight className="w-3.5 h-3.5 text-muted shrink-0" />
+              )}
+              <span className="font-mono text-demand">00.</span>
+              <span className="truncate">Marco Zero (Teoria)</span>
+            </span>
+            <span className="font-mono text-[11px] text-muted tabular-nums ml-1">
+              {theoryDone}/{readyTheory.length}
+            </span>
+          </button>
+
+          {openModules['00'] && (
+            <ul className="mt-0.5 ml-3 pl-2 border-l border-demand-line space-y-0.5">
+              {readyTheory.map((ch) => {
+                const active = ch.slug === currentTheorySlug;
+                const done = state?.theory[ch.slug]?.completed;
+                return (
+                  <li key={ch.slug}>
+                    <a
+                      href={`/teoria/${ch.slug}`}
+                      onClick={onCloseMobile}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg text-[12px] transition-colors ${
+                        active
+                          ? 'bg-demand-soft text-demand font-semibold border border-demand-line'
+                          : 'text-ink-soft hover:bg-panel hover:text-ink border border-transparent'
+                      }`}
+                    >
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        {done ? (
+                          <CheckCircle2 className="w-3.5 h-3.5 text-eq shrink-0" />
+                        ) : (
+                          <BookMarked className="w-3.5 h-3.5 shrink-0 text-demand opacity-85" />
+                        )}
+                        <span className="truncate">
+                          {String(ch.chapterNumber).padStart(2, '0')}. {ch.title}
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+
+              {showUpcomingTheory &&
+                upcomingTheory.map((ch) => (
+                  <li
+                    key={ch.slug}
+                    className="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg text-[11.5px] text-muted/80"
+                  >
+                    <span className="truncate">
+                      {String(ch.chapterNumber).padStart(2, '0')}. {ch.title}
+                    </span>
+                    <span className="font-mono text-[9px] uppercase px-1 py-0.5 rounded bg-panel text-muted shrink-0">
+                      breve
+                    </span>
+                  </li>
+                ))}
+
+              <li className="pt-0.5 flex items-center justify-between px-2">
+                <button
+                  type="button"
+                  onClick={() => setShowUpcomingTheory((v) => !v)}
+                  className="font-mono text-[10px] text-muted hover:text-ink underline-offset-2 hover:underline"
+                >
+                  {showUpcomingTheory
+                    ? 'Ocultar caps. 04–16'
+                    : `+ ${upcomingTheory.length} caps. planejados`}
+                </button>
+                <a
+                  href="/teoria"
+                  onClick={onCloseMobile}
+                  className="font-mono text-[10px] text-demand font-semibold hover:underline"
+                >
+                  ementa →
+                </a>
+              </li>
+            </ul>
+          )}
+        </div>
+
+        {/* 01 & 02 INTERACTIVE MODULES */}
         {MODULES.map((mod) => {
           const isOpen = openModules[mod.code];
           const modDone = mod.lessons.filter((l) => state?.lessons[l.slug]?.completed).length;
@@ -174,7 +287,7 @@ export default function ChapterTree({ currentSlug, mobileOpen = false, onCloseMo
             PROGRESSO
           </span>
           <span className="font-mono text-xs font-semibold text-ink tabular-nums flex items-center gap-1">
-            {totalCompleted} / {CURRICULUM.length}
+            {theoryDone}T · {totalCompleted}/{CURRICULUM.length}L
             <ChevronRight className="w-3.5 h-3.5 text-muted" />
           </span>
         </a>

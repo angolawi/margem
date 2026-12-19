@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BookMarked,
   Clock,
   Info,
   Layers,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { LessonData, QuizQuestion } from '@/data/lessonTypes';
 import type { LessonMeta } from '@/data/curriculum';
+import { getReadyTheoryForLesson } from '@/data/theoryCatalog';
 import { MISCONCEPTIONS } from '@/data/misconceptions';
 import { evaluateSimulation, getModel, type ModelParams } from '@/engine';
 import { loadState, updateState, type ConfidenceLevel } from '@/lib/storage';
@@ -396,6 +398,8 @@ export default function LessonWorkspace({
     [lesson.misconceptionIds],
   );
 
+  const relatedTheory = useMemo(() => getReadyTheoryForLesson(lesson.slug), [lesson.slug]);
+
   const isVisualStage = stage === 'diagrama' || stage === 'brinque';
 
   return (
@@ -410,9 +414,22 @@ export default function LessonWorkspace({
 
         {/* Main area */}
         <main className="flex-1 min-w-0 px-3 sm:px-5 py-3 pb-24 lg:pb-4 flex flex-col gap-2.5">
-          {/* Compact 10-stage strip */}
+          {/* Compact 10-stage strip + 00. Marco Zero bridge */}
           <div className="overflow-x-auto pb-1 -mx-1 px-1">
             <nav aria-label="Etapas da lição" className="flex items-center gap-1 min-w-max">
+              {relatedTheory && (
+                <>
+                  <a
+                    href={`/teoria/${relatedTheory.slug}`}
+                    title={`Ler base teórica aprofundada: ${relatedTheory.title}`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[10.5px] font-semibold border bg-demand-soft text-demand border-demand-line hover:opacity-90 transition-opacity"
+                  >
+                    <BookMarked className="w-3 h-3" />
+                    0. Teoria (Cap. {String(relatedTheory.chapterNumber).padStart(2, '0')})
+                  </a>
+                  <span className="h-3.5 w-px bg-line mx-0.5" aria-hidden="true" />
+                </>
+              )}
               {STAGES.map((s) => {
                 const active = s.key === stage;
                 const done = completedStages.includes(s.key);

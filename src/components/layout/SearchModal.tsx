@@ -1,8 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, BookOpen, Clock, CornerDownLeft, Library, Search } from 'lucide-react';
+import {
+  AlertTriangle,
+  BookMarked,
+  BookOpen,
+  Clock,
+  CornerDownLeft,
+  Library,
+  Search,
+} from 'lucide-react';
 import { CURRICULUM, getLessonMeta } from '@/data/curriculum';
 import { GLOSSARY } from '@/data/glossary';
 import { MISCONCEPTIONS } from '@/data/misconceptions';
+import { THEORY_CHAPTERS } from '@/data/theoryCatalog';
+import { getTheoryChapterData } from '@/data/theory';
 import { loadState } from '@/lib/storage';
 
 interface Props {
@@ -12,7 +22,7 @@ interface Props {
 
 interface SearchHit {
   id: string;
-  kind: 'lesson' | 'glossary' | 'misconception';
+  kind: 'theory' | 'lesson' | 'glossary' | 'misconception';
   title: string;
   subtitle: string;
   href: string;
@@ -36,6 +46,31 @@ export default function SearchModal({ open, onClose }: Props) {
 
   const allHits = useMemo<SearchHit[]>(() => {
     const items: SearchHit[] = [];
+    for (const ch of THEORY_CHAPTERS) {
+      if (ch.status === 'ready') {
+        items.push({
+          id: `t-${ch.slug}`,
+          kind: 'theory',
+          title: `Cap. ${String(ch.chapterNumber).padStart(2, '0')} — ${ch.title}`,
+          subtitle: ch.subtitle,
+          href: `/teoria/${ch.slug}`,
+          badge: `00 · Marco Zero`,
+        });
+        const data = getTheoryChapterData(ch.slug);
+        if (data) {
+          for (const sec of data.sections) {
+            items.push({
+              id: `ts-${ch.slug}-${sec.id}`,
+              kind: 'theory',
+              title: `${sec.code} ${sec.title}`,
+              subtitle: ch.title,
+              href: `/teoria/${ch.slug}#${sec.id}`,
+              badge: `Cap. ${String(ch.chapterNumber).padStart(2, '0')}`,
+            });
+          }
+        }
+      }
+    }
     for (const l of CURRICULUM) {
       if (l.status === 'ready') {
         items.push({
@@ -175,11 +210,13 @@ export default function SearchModal({ open, onClose }: Props) {
               <ul className="space-y-0.5">
                 {filtered.map((hit, idx) => {
                   const Icon =
-                    hit.kind === 'lesson'
-                      ? BookOpen
-                      : hit.kind === 'glossary'
-                        ? Library
-                        : AlertTriangle;
+                    hit.kind === 'theory'
+                      ? BookMarked
+                      : hit.kind === 'lesson'
+                        ? BookOpen
+                        : hit.kind === 'glossary'
+                          ? Library
+                          : AlertTriangle;
                   const active = idx === activeIdx;
                   return (
                     <li key={hit.id}>
@@ -215,7 +252,8 @@ export default function SearchModal({ open, onClose }: Props) {
         <div className="px-4 py-2 border-t border-line bg-panel/60 flex items-center justify-between font-mono text-[10px] text-muted">
           <span>↑↓ navegar · Enter abrir</span>
           <span>
-            {CURRICULUM.length} lições · {GLOSSARY.length} conceitos · {MISCONCEPTIONS.length} equívocos
+            {THEORY_CHAPTERS.filter((c) => c.status === 'ready').length} caps. teóricos ·{' '}
+            {CURRICULUM.length} lições · {GLOSSARY.length} conceitos
           </span>
         </div>
       </div>

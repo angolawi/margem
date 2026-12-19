@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
+  BookMarked,
   BookOpen,
   Compass,
   Library,
@@ -15,7 +16,14 @@ import SearchModal from './SearchModal';
 import { loadState } from '@/lib/storage';
 import { isDue } from '@/lib/sm2';
 
-export type NavKey = 'inicio' | 'licao' | 'revisao' | 'progresso' | 'glossario' | 'equivocos';
+export type NavKey =
+  | 'inicio'
+  | 'teoria'
+  | 'licao'
+  | 'revisao'
+  | 'progresso'
+  | 'glossario'
+  | 'equivocos';
 
 interface Props {
   activeNav: NavKey;
@@ -24,6 +32,7 @@ interface Props {
 
 const NAV_ITEMS: Array<{ key: NavKey; label: string; href: string; icon: typeof Compass }> = [
   { key: 'inicio', label: 'Trilha', href: '/', icon: Compass },
+  { key: 'teoria', label: 'Marco Zero', href: '/teoria', icon: BookMarked },
   { key: 'licao', label: 'Lições', href: '/licao/escassez-custo-oportunidade', icon: BookOpen },
   { key: 'revisao', label: 'Revisão', href: '/revisao', icon: RotateCw },
   { key: 'progresso', label: 'Progresso', href: '/progresso', icon: BarChart3 },

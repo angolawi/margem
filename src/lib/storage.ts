@@ -36,9 +36,16 @@ export interface LessonProgress {
   updatedAt: string;
 }
 
+export interface TheoryChapterProgress {
+  slug: string;
+  completed: boolean;
+  updatedAt: string;
+}
+
 export interface UserState {
   version: 1;
   lessons: Record<string, LessonProgress>;
+  theory: Record<string, TheoryChapterProgress>;
   cards: Record<string, Sm2Card>;
   attempts: ConfidenceAttempt[];
   feynman: Record<string, FeynmanEntry>;
@@ -51,6 +58,7 @@ export function createEmptyState(): UserState {
   return {
     version: 1,
     lessons: {},
+    theory: {},
     cards: {},
     attempts: [],
     feynman: {},
@@ -87,6 +95,17 @@ const userStateSchema = z.object({
       updatedAt: z.string(),
     }),
   ),
+  theory: z
+    .record(
+      z.string(),
+      z.object({
+        slug: z.string(),
+        completed: z.boolean(),
+        updatedAt: z.string(),
+      }),
+    )
+    .optional()
+    .default({}),
   cards: z.record(z.string(), sm2CardSchema),
   attempts: z.array(
     z.object({

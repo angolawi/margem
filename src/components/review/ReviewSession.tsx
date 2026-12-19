@@ -4,7 +4,7 @@ import { loadState, updateState, type ConfidenceLevel } from '@/lib/storage';
 import { buildInterleavedQueue } from '@/lib/reviewQueue';
 import { reviewSm2Card, toDateKey, type ReviewQuality, type Sm2Card } from '@/lib/sm2';
 import { getLessonData } from '@/data/lessons';
-import { getLessonMeta } from '@/data/curriculum';
+import { resolveContentSource, resolveQuizQuestionAnywhere } from '@/data/theory';
 import ConfidencePicker from '@/components/lesson/ConfidencePicker';
 import FeynmanBox from '@/components/lesson/FeynmanBox';
 
@@ -44,8 +44,7 @@ export default function ReviewSession() {
 
   const handleGrade = (quality: ReviewQuality) => {
     if (!card) return;
-    const lesson = getLessonData(card.lessonSlug);
-    const q = lesson?.quiz.find((item) => item.id === card.id);
+    const q = resolveQuizQuestionAnywhere(card.lessonSlug, card.id);
     const correct = quality >= 3;
 
     updateState((prev) => {
@@ -122,7 +121,7 @@ export default function ReviewSession() {
                 className="flex items-center justify-between bg-sheet rounded-lg px-3 py-1.5 border border-line"
               >
                 <span className="text-ink-soft">
-                  {getLessonMeta(c.lessonSlug)?.title ?? c.lessonSlug} ·{' '}
+                  {resolveContentSource(c.lessonSlug).title} ·{' '}
                   <strong className="font-mono">{c.kind}</strong>
                 </span>
                 <span className="font-mono text-demand tabular-nums">{formatBrDate(c.dueDate)}</span>
@@ -145,14 +144,14 @@ export default function ReviewSession() {
   }
 
   const lesson = getLessonData(card.lessonSlug);
-  const meta = getLessonMeta(card.lessonSlug);
+  const sourceInfo = resolveContentSource(card.lessonSlug);
 
   if (card.kind === 'feynman' && lesson) {
     return (
       <div className="space-y-4">
         <div className="max-w-3xl mx-auto flex items-center justify-between text-xs font-mono text-muted">
           <span className="inline-flex items-center gap-1">
-            <Shuffle className="w-3.5 h-3.5" /> Intercalada · {card.domain.toUpperCase()} · {meta?.title}
+            <Shuffle className="w-3.5 h-3.5" /> Intercalada · {card.domain.toUpperCase()} · {sourceInfo.title}
           </span>
           <span>
             {idx + 1} / {queue.length}
@@ -188,14 +187,14 @@ export default function ReviewSession() {
     );
   }
 
-  const question = lesson?.quiz.find((q) => q.id === card.id);
+  const question = resolveQuizQuestionAnywhere(card.lessonSlug, card.id);
   const chosen = question?.options?.find((o) => o.id === selectedOpt);
 
   return (
     <div className="card-sheet p-5 sm:p-7 max-w-2xl mx-auto space-y-5">
       <div className="flex items-center justify-between gap-2 flex-wrap font-mono text-[10.5px] text-muted">
         <span className="inline-flex items-center gap-1 uppercase">
-          <Shuffle className="w-3 h-3" /> {card.domain} · {meta?.title}
+          <Shuffle className="w-3 h-3" /> {card.domain} · {sourceInfo.title}
         </span>
         <span className="tabular-nums">
           Item {idx + 1} de {queue.length} · rep {card.repetitions} · ease {card.easeFactor}

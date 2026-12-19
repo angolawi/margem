@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TheoryIndexView from '@/components/theory/TheoryIndexView';
+---
+
+<BaseLayout
+  title="00. Marco Zero — Capítulos Teóricos"
+  description="Fundamentação teórica aprofundada de Introdução à Economia, Microeconomia e Macroeconomia baseada em Vasconcellos, antecedendo os laboratórios interativos do Margem."
+  activeNav="teoria"
+>
+  <TheoryIndexView client:load />
+</BaseLayout>

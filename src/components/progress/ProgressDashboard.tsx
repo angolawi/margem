@@ -9,6 +9,8 @@ import {
   type UserState,
 } from '@/lib/storage';
 import { CURRICULUM, getLessonMeta } from '@/data/curriculum';
+import { THEORY_CHAPTERS } from '@/data/theoryCatalog';
+import { resolveContentSource } from '@/data/theory';
 import { isDue } from '@/lib/sm2';
 
 export default function ProgressDashboard() {
@@ -40,6 +42,8 @@ export default function ProgressDashboard() {
   const overconfident = attempts.filter((a) => a.confidence === 'high' && !a.correct).slice(-6).reverse();
   const dueCards = Object.values(state.cards).filter((c) => isDue(c));
   const completedLessons = CURRICULUM.filter((l) => state.lessons[l.slug]?.completed);
+  const readyTheory = THEORY_CHAPTERS.filter((c) => c.status === 'ready');
+  const completedTheory = readyTheory.filter((c) => state.theory[c.slug]?.completed);
 
   const handleExport = () => {
     const blob = new Blob([exportStateJson()], { type: 'application/json' });
@@ -119,7 +123,14 @@ export default function ProgressDashboard() {
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="card-sheet p-4">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-muted">Marco Zero (Teoria)</div>
+          <div className="font-mono text-2xl font-bold text-demand mt-1 tabular-nums">
+            {completedTheory.length} / {readyTheory.length}
+          </div>
+          <div className="text-[11px] text-muted">{THEORY_CHAPTERS.length} caps. na ementa</div>
+        </div>
         <div className="card-sheet p-4">
           <div className="font-mono text-[10px] uppercase tracking-wider text-muted">Lições concluídas</div>
           <div className="font-mono text-2xl font-bold text-ink mt-1 tabular-nums">
@@ -196,7 +207,7 @@ export default function ProgressDashboard() {
                 <li key={a.id} className="bg-sheet rounded-lg px-3 py-2 border border-line">
                   <div className="font-medium text-ink">{a.prompt}</div>
                   <div className="font-mono text-[10px] text-muted mt-0.5">
-                    {getLessonMeta(a.lessonSlug)?.title ?? a.lessonSlug}
+                    {resolveContentSource(a.lessonSlug).title}
                   </div>
                 </li>
               ))}
