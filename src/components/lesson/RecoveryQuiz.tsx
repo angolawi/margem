@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Brain, CheckCircle2, XCircle } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Award, Brain, CheckCircle2, XCircle } from 'lucide-react';
 import type { QuizQuestion } from '@/data/lessonTypes';
 import type { ConfidenceLevel } from '@/lib/storage';
 import ConfidencePicker from './ConfidencePicker';
@@ -18,9 +18,29 @@ export default function RecoveryQuiz({ questions, onAttempt, onContinue }: Props
   const [submitted, setSubmitted] = useState(false);
   const [openSelfGrade, setOpenSelfGrade] = useState<boolean | null>(null);
   const [score, setScore] = useState(0);
+  const [modeFilter, setModeFilter] = useState<'all' | 'conceitual' | 'fgv'>('all');
+  const [topicFilter, setTopicFilter] = useState<string>('all');
 
-  const q = questions[idx];
-  const finished = idx >= questions.length;
+  const hasFgv = useMemo(() => questions.some((item) => Boolean(item.source)), [questions]);
+  const topics = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of questions) {
+      if (item.topic) set.add(item.topic);
+    }
+    return Array.from(set);
+  }, [questions]);
+
+  const filteredQuestions = useMemo(() => {
+    return questions.filter((item) => {
+      if (modeFilter === 'fgv' && !item.source) return false;
+      if (modeFilter === 'conceitual' && item.source) return false;
+      if (topicFilter !== 'all' && item.topic !== topicFilter) return false;
+      return true;
+    });
+  }, [questions, modeFilter, topicFilter]);
+
+  const q = filteredQuestions[idx];
+  const finished = idx >= filteredQuestions.length;
 
   const resetQuestion = () => {
     setSelected(null);
@@ -28,6 +48,14 @@ export default function RecoveryQuiz({ questions, onAttempt, onContinue }: Props
     setConfidence(null);
     setSubmitted(false);
     setOpenSelfGrade(null);
+  };
+
+  const applyFilter = (nextMode: 'all' | 'conceitual' | 'fgv', nextTopic: string) => {
+    setModeFilter(nextMode);
+    setTopicFilter(nextTopic);
+    setIdx(0);
+    setScore(0);
+    resetQuestion();
   };
 
   if (finished || !q) {
@@ -40,11 +68,20 @@ export default function RecoveryQuiz({ questions, onAttempt, onContinue }: Props
         <p className="text-sm text-ink-soft">
           Você acertou{' '}
           <strong className="font-mono text-eq">
-            {score} / {questions.length}
+            {score} / {filteredQuestions.length}
           </strong>{' '}
           e seus itens foram agendados na fila de repetição espaçada (SM-2).
         </p>
-        <div className="flex items-center justify-center gap-2 pt-2">
+        <div className="flex items-center justify-center gap-2 pt-2 flex-wrap">
+          {modeFilter !== 'all' || topicFilter !== 'all' ? (
+            <button
+              type="button"
+              onClick={() => applyFilter('all', 'all')}
+              className="px-4 py-2 rounded-xl bg-sheet text-ink text-sm font-medium border border-line-strong hover:bg-panel"
+            >
+              Ver todas as questões
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => {
@@ -91,17 +128,79 @@ export default function RecoveryQuiz({ questions, onAttempt, onContinue }: Props
 
   return (
     <div className="card-sheet p-5 sm:p-7 max-w-2xl mx-auto space-y-5">
+      {(hasFgv || topics.length > 0) && (
+        <div className="flex items-center justify-between gap-2 flex-wrap pb-3 border-b border-line">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {[
+              { id: 'all', label: `Todas (${questions.length})` },
+              {
+                id: 'conceitual',
+                label: `Conceituais (${questions.filter((item) => !item.source).length})`,
+              },
+              {
+                id: 'fgv',
+                label: `Banca FGV (${questions.filter((item) => Boolean(item.source)).length})`,
+              },
+            ].map((tab) => {
+              const active = modeFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => applyFilter(tab.id as 'all' | 'conceitual' | 'fgv', topicFilter)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-medium border transition-colors ${
+                    active
+                      ? 'bg-demand-soft text-demand border-demand-line'
+                      : 'bg-sheet text-ink-soft border-line hover:bg-panel'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+          {topics.length > 0 && (
+            <select
+              aria-label="Filtrar por tema"
+              value={topicFilter}
+              onChange={(e) => applyFilter(modeFilter, e.target.value)}
+              className="px-2.5 py-1 rounded-lg bg-sheet border border-line text-[11px] font-mono text-ink-soft focus:outline-none focus:border-demand"
+            >
+              <option value="all">Todos os temas</option>
+              {topics.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-demand-soft border border-demand-line text-demand font-mono text-[10.5px] font-semibold uppercase tracking-wider">
-          <Brain className="w-3 h-3" />
-          Modo recuperação · sem consultar
-        </span>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-demand-soft border border-demand-line text-demand font-mono text-[10.5px] font-semibold uppercase tracking-wider">
+            <Brain className="w-3 h-3" />
+            Modo recuperação · sem consultar
+          </span>
+          {q.source && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-supply-soft border border-supply-line text-supply font-mono text-[10.5px] font-semibold">
+              <Award className="w-3 h-3" />
+              {q.source}
+            </span>
+          )}
+          {q.topic && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-panel border border-line text-ink-soft font-mono text-[10.5px]">
+              {q.topic}
+            </span>
+          )}
+        </div>
         <span className="font-mono text-xs text-muted tabular-nums">
-          Questão {idx + 1} de {questions.length}
+          Questão {idx + 1} de {filteredQuestions.length}
         </span>
       </div>
 
-      <p className="text-base font-semibold text-ink leading-snug">{q.prompt}</p>
+      <p className="text-base font-semibold text-ink leading-snug whitespace-pre-line">{q.prompt}</p>
 
       {q.kind === 'mcq' && q.options && (
         <div className="space-y-2">
@@ -192,7 +291,7 @@ export default function RecoveryQuiz({ questions, onAttempt, onContinue }: Props
               }}
               className="px-4 py-2 rounded-xl bg-eq-soft text-eq text-sm font-semibold btn-tactile"
             >
-              {idx + 1 === questions.length ? 'Ver resultado →' : 'Próxima questão →'}
+              {idx + 1 === filteredQuestions.length ? 'Ver resultado →' : 'Próxima questão →'}
             </button>
           </div>
         </div>
@@ -239,7 +338,7 @@ export default function RecoveryQuiz({ questions, onAttempt, onContinue }: Props
                 }}
                 className="px-4 py-2 rounded-xl bg-eq-soft text-eq text-sm font-semibold btn-tactile"
               >
-                {idx + 1 === questions.length ? 'Ver resultado →' : 'Próxima questão →'}
+                {idx + 1 === filteredQuestions.length ? 'Ver resultado →' : 'Próxima questão →'}
               </button>
             </div>
           )}

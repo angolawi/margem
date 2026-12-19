@@ -11,6 +11,46 @@ export interface GlossaryEntry {
 
 export const GLOSSARY: GlossaryEntry[] = [
   {
+    term: 'Fluxo Circular da Renda',
+    domain: 'micro',
+    eli5: 'Mostra o dinheiro e os produtos girando em dois anéis entre famílias e empresas: trabalho e capital vão para as firmas, salários e produtos voltam.',
+    technical: 'Modelo esquemático (Mankiw, Cap. 2) em que famílias ofertam fatores de produção e demandam bens/serviços, enquanto empresas demandam fatores e ofertam bens/serviços.',
+    exampleBr: 'Trabalhadores recebem salário da fábrica (fluxo monetário) e usam essa renda para comprar alimentos no mercado de bens.',
+    lessonSlug: 'escassez-custo-oportunidade',
+  },
+  {
+    term: 'Economia Positiva vs. Normativa',
+    domain: 'micro',
+    eli5: 'Positiva descreve o mundo como ele é (dá para testar com dados); Normativa diz como ele deveria ser (depende de opinião e valores).',
+    technical: 'Distinção metodológica entre proposições descritivas/refutáveis empiricamente (positivas) e prescrições baseadas em juízos de valor (normativas).',
+    exampleBr: '“Subir o salário mínimo pode reduzir o emprego formal” é positiva; “o governo deveria subir o salário mínimo” é normativa.',
+    lessonSlug: 'escassez-custo-oportunidade',
+  },
+  {
+    term: 'Variável-fluxo vs. Variável-estoque',
+    domain: 'micro',
+    eli5: 'Fluxo é medido ao longo de um período (quanto você ganha por mês); estoque é medido em uma data exata (quanto há na conta hoje).',
+    technical: 'Grandezas econômicas definidas por unidade de tempo (PIB, renda, consumo = fluxo) versus grandezas medidas em um instante específico (capital físico, dívida, saldo = estoque).',
+    exampleBr: 'O déficit fiscal anual do governo é um fluxo; a dívida pública acumulada em dezembro é um estoque.',
+    lessonSlug: 'escassez-custo-oportunidade',
+  },
+  {
+    term: 'Bem inferior e Bem de Giffen',
+    domain: 'micro',
+    eli5: 'Bem inferior é o que você compra menos quando fica mais rico. Bem de Giffen é um caso extremo tão pesado no orçamento que, quando encarece, as pessoas compram mais dele.',
+    technical: 'Bem inferior possui elasticidade-renda negativa (Ey < 0). O Bem de Giffen é um bem inferior cujo efeito renda domina o efeito substituição, gerando curva de demanda positivamente inclinada.',
+    exampleBr: 'Passagem de ônibus pode ser bem inferior quando a renda sobe e a família migra para carro/aplicativo.',
+    lessonSlug: 'oferta-e-demanda',
+  },
+  {
+    term: 'Elasticidade-preço da oferta',
+    domain: 'micro',
+    eli5: 'Mede o quanto as empresas conseguem acelerar a produção em % quando o preço do produto sobe 1%.',
+    technical: 'Razão entre a variação percentual da quantidade ofertada e a variação percentual do preço (Es = ΔQs% / ΔP%), geralmente maior no longo prazo.',
+    exampleBr: 'Uma fábrica operando no limite no curto prazo tem oferta inelástica; no longo prazo constrói nova planta e a oferta fica mais elástica.',
+    lessonSlug: 'elasticidades',
+  },
+  {
     term: 'Custo de oportunidade',
     domain: 'micro',
     eli5: 'É o valor da melhor alternativa que você precisou abandonar quando fez uma escolha.',

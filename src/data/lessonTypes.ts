@@ -58,6 +58,8 @@ export interface QuizQuestion {
   id: string;
   kind: 'mcq' | 'open';
   prompt: string;
+  topic?: string;
+  source?: string;
   options?: QuizOption[];
   sampleAnswer?: string;
   rubric?: string[];
