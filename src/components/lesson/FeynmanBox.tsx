@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Check, PenLine } from 'lucide-react';
+import type { Domain } from '@/data/curriculum';
 import type { LessonData } from '@/data/lessonTypes';
 import { loadState, updateState } from '@/lib/storage';
 import { createSm2Card } from '@/lib/sm2';
 
 interface Props {
   lessonSlug: string;
-  domain: 'micro' | 'macro';
+  domain: Domain;
   feynman: LessonData['feynman'];
   onContinue?: () => void;
   isRewrite?: boolean;

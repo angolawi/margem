@@ -1,0 +1,983 @@
+import type { LessonData } from '../lessonTypes';
+import { DEFAULT_SURPLUS_EFFICIENCY_PARAMS as BASE } from '@/engine/models/surplusEfficiency';
+
+const KPI_INTRO = ['price', 'quantity', 'welfare'];
+const KPI_CS = ['price', 'quantity', 'cs'];
+const KPI_BOTH = ['price', 'quantity', 'cs', 'ps'];
+const KPI_ALL = ['price', 'quantity', 'cs', 'ps', 'welfare', 'dwl'];
+
+export const EXCEDENTE_E_EFICIENCIA: LessonData = {
+  slug: 'excedente-e-eficiencia',
+  domain: 'micro',
+  modelId: 'surplus-efficiency',
+  illustrativeNotice:
+    'Exemplo ilustrativo: preços em R$/unidade e quantidades em milhares de MWh de energia comercializada foram calibrados para visualizar áreas de excedente e triângulos de peso morto.',
+  youWillLearn: [
+    'Como medir a disposição a pagar e o Excedente do Consumidor (EC)',
+    'Custo marginal, Excedente do Produtor (EP) e Eficiência Produtiva vs. Alocativa',
+    'Ótimo de Pareto e a separação entre eficiência (1º Teorema) e equidade (2º Teorema)',
+    'Por que um teto de preço reduz trocas e cria Peso Morto (Deadweight Loss)',
+    'Como um tributo distorcivo gera cunha fiscal e perda de eficiência quadrática',
+  ],
+  prediction: {
+    id: 'pred-l04-inicial',
+    question:
+      'O preço de equilíbrio de um serviço essencial é R$ 35,00. Para “proteger o consumidor”, o governo proíbe cobrar mais que R$ 25,00 (sem subsidiar a oferta). O que acontece com o bem-estar social total (soma dos ganhos de consumidores e produtores)?',
+    options: [
+      {
+        id: 'a',
+        label: 'Diminui — parte da renda migra para quem consegue comprar barato, mas trocas valiosas desaparecem (peso morto).',
+        correct: true,
+        whyWrong: '',
+        reasoning:
+          'Com o teto a R$ 25,00, produtores reduzem a quantidade ofertada. Unidades cujo benefício para o consumidor superava o custo de produção deixam de existir, encolhendo a torta total de bem-estar.',
+      },
+      {
+        id: 'b',
+        label: 'Aumenta — porque todos os consumidores passam a comprar mais unidades pagando menos.',
+        correct: false,
+        whyWrong:
+          'A quantidade demandada sobe, mas ninguém compra o que não foi ofertado: o volume efetivamente vendido cai.',
+        reasoning:
+          'Quem define a quantidade negociada sob escassez é o lado curto do mercado (a oferta menor a R$ 25,00).',
+      },
+      {
+        id: 'c',
+        label: 'Permanece exatamente igual — cada R$ 1 perdido pelos produtores vira R$ 1 ganho pelos consumidores.',
+        correct: false,
+        whyWrong:
+          'Isso só seria verdade se a quantidade vendida continuasse idêntica (oferta perfeitamente inelástica).',
+        reasoning:
+          'Quando a oferta responde ao preço, o corte de produção destrói excedente que não vai para ninguém — o chamado peso morto.',
+      },
+      {
+        id: 'd',
+        label: 'Cai a zero — porque nenhum produtor aceita vender qualquer unidade abaixo do equilíbrio.',
+        correct: false,
+        whyWrong:
+          'Produtores com custo marginal menor ou igual a R$ 25,00 continuam vendendo normalmente.',
+        reasoning:
+          'O mercado não para por completo; ele encolhe de 50 mil para 30 mil unidades, mantendo parte do excedente.',
+      },
+    ],
+  },
+  eli5: {
+    analogy: [
+      'Imagine que você pagaria até R$ 55 por um ingresso na feira de livros, mas encontra o mesmo exemplar por R$ 35.',
+      'Aqueles R$ 20 de “folga” entre o teto que você aceitava pagar e o preço real ficam no seu bolso como satisfação líquida — é o Excedente do Consumidor.',
+      'Do outro lado do balcão, o livreiro aceitaria vender por no mínimo R$ 15 para cobrir seus custos; ao receber R$ 35, embolsa R$ 20 de Excedente do Produtor.',
+      'A soma dessas folgas de todos os compradores e vendedores é o tamanho da “torta” de bem-estar que o mercado cria.',
+      'Quando uma regra impede que uma venda de benefício R$ 40 e custo R$ 30 aconteça, uma fatia da torta simplesmente evapora no ar: é o peso morto.',
+    ],
+    technical: [
+      'Na Economia do Bem-Estar (Mankiw, Cap. 7; Pindyck & Rubinfeld, Cap. 9), a curva de demanda reflete a disposição máxima a pagar ou Benefício Marginal ($BMg$), e o Excedente do Consumidor ($EC$) é a área abaixo da demanda e acima do preço pago. A curva de oferta competitiva reflete o Custo Marginal ($CMg$), e o Excedente do Produtor ($EP$) é a área abaixo do preço recebido e acima do custo marginal.',
+      'É crucial distinguir três conceitos cobrados em provas: Eficiência Produtiva ocorre quando se produz ao menor custo possível (sobre a FPP, sem desperdício técnico); Eficiência Alocativa exige produzir a quantidade exata em que o valor marginal atribuído pelos consumidores iguala o custo marginal social ($P = BMg = CMg$), maximizando $EC + EP$; e Ótimo de Pareto é uma alocação na qual é impossível melhorar alguém sem piorar ao menos outro agente.',
+      'Pelo 1º Teorema Fundamental do Bem-Estar, todo equilíbrio competitivo (sem falhas de mercado) é Pareto-eficiente. Pelo 2º Teorema do Bem-Estar, qualquer alocação Pareto-eficiente desejada pode ser sustentada pelo mercado competitivo mediante transferências lump-sum (não distorcivas) de dotações iniciais — separando eficiência de equidade. Controles de preços e tributos sobre quantidades quebram $BMg = CMg$ e geram Peso Morto ($DWL$).',
+    ],
+    formula: 'Bem-Estar Total = EC + EP + Receita Fiscal   |   Eficiência Alocativa: P = BMg(Q*) = CMg(Q*)',
+  },
+  steps: [
+    {
+      number: 1,
+      shortLabel: 'Troca voluntária',
+      tag: 'CONTEXTO',
+      title: 'Por que trocas voluntárias criam valor',
+      body: [
+        'Uma transação voluntária não é um jogo de soma zero: ela só ocorre quando o comprador valoriza o bem acima do preço e o vendedor tem custo abaixo dele.',
+        'Em nosso exemplo ilustrativo de energia elétrica (MWh), acompanhamos como o mercado transforma custos de geração em bem-estar para famílias e usinas.',
+        'Nosso termômetro central será o Bem-Estar Total: a soma dos ganhos líquidos de todos os participantes.',
+      ],
+      keyIdea: {
+        label: 'SOMA POSITIVA',
+        text: 'Riqueza alocativa nasce quando um recurso sai de quem o produz barato e vai para quem o valoriza muito.',
+      },
+      params: { ...BASE },
+      visibility: {
+        mode: 'actors-only',
+        showDemand: false,
+        showSupply: false,
+        showEquilibrium: false,
+        showSurplus: false,
+        visibleKpis: KPI_INTRO,
+      },
+    },
+    {
+      number: 2,
+      shortLabel: 'Exc. Consumidor',
+      tag: 'CONCEITO',
+      title: 'Disposição a pagar e Excedente do Consumidor (EC)',
+      body: [
+        'A curva azul D mede o Benefício Marginal ($BMg$): o primeiro MWh vale R$ 60,00 para quem mais precisa; o 50º vale R$ 35,00.',
+        'Se o preço de mercado é único (R$ 35,00), todos os compradores anteriores pagam menos do que estariam dispostos a desembolsar.',
+        'A diferença acumulada forma um triângulo de altura $60 - 35 = 25$ e base $50$: $EC = (25 \\times 50)/2 = \\text{R\\$ } 625\\text{ mil}$.',
+      ],
+      changes: [{ kind: 'add', text: 'Curva D (BMg): disposição máxima a pagar de R$ 60 até R$ 0' }],
+      unlocksLearnIndex: 0,
+      params: { ...BASE },
+      visibility: {
+        mode: 'split',
+        showDemand: true,
+        showSupply: false,
+        showEquilibrium: false,
+        showSurplus: false,
+        visibleKpis: KPI_CS,
+      },
+    },
+    {
+      number: 3,
+      shortLabel: 'Exc. Produtor',
+      tag: 'CONCEITO',
+      title: 'Custo marginal e Excedente do Produtor (EP)',
+      body: [
+        'A curva terracota O mostra o Custo Marginal ($CMg$) das usinas, partindo de hidrelétricas baratas (R$ 10,00) até térmicas mais caras.',
+        'Vendendo a R$ 35,00, cada unidade produzida com custo inferior a R$ 35,00 deixa uma margem positiva acima do custo variável.',
+        'A área entre o preço (R$ 35,00) e a curva de oferta até 50 mil unidades mede o Excedente do Produtor: $EP = \\text{R\\$ } 625\\text{ mil}$.',
+      ],
+      changes: [{ kind: 'add', text: 'Curva O (CMg): custo mínimo de oferta parte de R$ 10,00' }],
+      selfExplain: {
+        question: 'Qual é a diferença entre o Excedente do Produtor (EP) e o lucro econômico da firma?',
+        hint: 'O EP é a receita menos o custo variável (área acima do CMg); para achar o lucro econômico, ainda é preciso subtrair o Custo Fixo (EP = Lucro + CF).',
+      },
+      params: { ...BASE },
+      visibility: {
+        mode: 'split',
+        showDemand: true,
+        showSupply: true,
+        showEquilibrium: false,
+        showSurplus: false,
+        visibleKpis: KPI_BOTH,
+      },
+    },
+    {
+      number: 4,
+      shortLabel: 'Eficiência',
+      tag: 'EQUILÍBRIO',
+      title: 'Eficiência Produtiva vs. Alocativa (P = BMg = CMg)',
+      body: [
+        'No equilíbrio $E^*$ ($Q^* = 50\\text{ mil}$, $P^* = \\text{R\\$ } 35,00$), as usinas mais baratas operam primeiro (eficiência produtiva) e a última unidade iguala $BMg = CMg$ (eficiência alocativa).',
+        'Abaixo de 50 mil, $BMg > CMg$ (produzir mais elevaria o bem-estar); acima de 50 mil, $CMg > BMg$ (cada unidade extra custaria mais do que vale).',
+        'Por isso $Q^* = 50\\text{ mil}$ maximiza a soma $EC + EP = \\text{R\\$ } 1.250\\text{ mil}$, com Peso Morto igual a zero.',
+      ],
+      keyIdea: {
+        label: 'PRODUTIVA ≠ ALOCATIVA',
+        text: 'Eficiência produtiva é fabricar sem desperdício; eficiência alocativa é fabricar a combinação exata que a sociedade mais valoriza (P = CMg).',
+      },
+      changes: [
+        { kind: 'add', text: 'Áreas sombreadas: EC = R$ 625 mil + EP = R$ 625 mil' },
+        { kind: 'add', text: 'Bem-estar máximo = R$ 1.250 mil (Peso Morto = 0)' },
+      ],
+      unlocksLearnIndex: 1,
+      params: { ...BASE },
+      visibility: {
+        mode: 'split',
+        showDemand: true,
+        showSupply: true,
+        showEquilibrium: true,
+        showSurplus: true,
+        equilibriumLabel: 'E*',
+        visibleKpis: KPI_ALL,
+      },
+    },
+    {
+      number: 5,
+      shortLabel: 'Pareto',
+      tag: 'CONCEITO',
+      title: 'Ótimo de Pareto e os 2 Teoremas do Bem-Estar',
+      body: [
+        'Em $E^*$, não resta nenhuma troca capaz de melhorar alguém sem piorar outra pessoa — definição exata de Ótimo de Pareto.',
+        'O 1º Teorema do Bem-Estar garante que mercados competitivos completos atingem um ótimo de Pareto, mas alerta: Pareto-eficiente não significa distribuição justa.',
+        'Já o 2º Teorema mostra que o Estado pode corrigir a desigualdade via transferências diretas de renda (lump-sum) e deixar os preços livres preservarem a eficiência.',
+      ],
+      selfExplain: {
+        question: 'Se uma pessoa concentrar 99% da renda de um país e ninguém puder melhorar sem tirar algo dela, essa situação é eficiente no sentido de Pareto?',
+        hint: 'Sim! Eficiência de Pareto mede ausência de desperdício de trocas, não justiça distributiva — por isso equidade exige políticas próprias (2º Teorema).',
+      },
+      unlocksLearnIndex: 2,
+      params: { ...BASE },
+      visibility: {
+        mode: 'chart-only',
+        showDemand: true,
+        showSupply: true,
+        showEquilibrium: true,
+        showSurplus: true,
+        equilibriumLabel: 'E*',
+        visibleKpis: KPI_ALL,
+      },
+    },
+    {
+      number: 6,
+      shortLabel: 'Teto de preço',
+      tag: 'CHOQUE',
+      title: 'Teto de preço (R$ 25): escassez e peso morto',
+      body: [
+        'Fixar um preço máximo efetivo de R$ 25,00 (abaixo de R$ 35,00) derruba a quantidade ofertada de 50 para 30 mil, enquanto a demandada salta para 70 mil (escassez de 40 mil).',
+        'Quem consegue comprar a R$ 25,00 ganha parte do antigo EP ($EC$ vai a R$ 825 mil e $EP$ cai a R$ 225 mil), mas 20 mil trocas mutuamente vantajosas deixam de existir.',
+        'O triângulo vermelho entre $Q = 30$ e $Q^* = 50$ é o Peso Morto de R$ 200 mil: bem-estar destruído que ninguém captura.',
+      ],
+      predictionGate: {
+        id: 'pred-l04-gate-teto',
+        question: 'Antes de aplicar o teto de R$ 25,00 (abaixo de P* = R$ 35,00): em Q = 30 mil, quanto vale a 30ª unidade para o consumidor (BMg) versus seu custo (CMg)?',
+        options: [
+          {
+            id: 'a',
+            label: 'BMg (R$ 45) é maior que CMg (R$ 25) — há subprodução e perda de peso morto.',
+            correct: true,
+            whyWrong: '',
+            reasoning: 'Em Q = 30, BMg = 60 − 0,5(30) = R$ 45 e CMg = 10 + 0,5(30) = R$ 25. Impedir as unidades de 30 a 50 destrói ganhos líquidos positivos.',
+          },
+          {
+            id: 'b',
+            label: 'BMg é igual a CMg — o teto redistribui renda sem gerar peso morto.',
+            correct: false,
+            whyWrong: 'BMg só iguala CMg em Q* = 50 mil; a R$ 25 os produtores cortam a oferta para 30 mil.',
+            reasoning: 'Qualquer quantidade diferente de 50 mil abre um hiato entre benefício marginal e custo marginal.',
+          },
+          {
+            id: 'c',
+            label: 'CMg é maior que BMg — o teto provoca excesso de produção.',
+            correct: false,
+            whyWrong: 'CMg > BMg ocorreria acima de 50 mil unidades; o teto contrai a oferta para 30 mil.',
+            reasoning: 'Tetos abaixo do equilíbrio comprimem a quantidade vendida, gerando subprodução e filas.',
+          },
+          {
+            id: 'd',
+            label: 'A quantidade negociada sobe para 70 mil, zerando o excedente do produtor.',
+            correct: false,
+            whyWrong: '70 mil é apenas o desejo de compra; as usinas só entregam 30 mil unidades a R$ 25.',
+            reasoning: 'No mercado sem subsídio, a transação efetiva é limitada por min(Qd, Qo) = 30 mil.',
+          },
+        ],
+      },
+      changes: [
+        { kind: 'add', text: 'Teto efetivo: P_máx = R$ 25,00 (< R$ 35,00)' },
+        { kind: 'change', text: 'Quantidade negociada: 50 mil → 30 mil (fila de 40 mil)' },
+        { kind: 'add', text: 'Peso Morto = R$ 200 mil (Bem-estar cai a R$ 1.050 mil)' },
+      ],
+      unlocksLearnIndex: 3,
+      params: { ...BASE, priceCap: 25 },
+      visibility: {
+        mode: 'split',
+        showDemand: true,
+        showSupply: true,
+        showEquilibrium: true,
+        showSurplus: true,
+        ghostParams: { ...BASE },
+        ghostLabel: 'E*',
+        visibleKpis: KPI_ALL,
+      },
+    },
+    {
+      number: 7,
+      shortLabel: 'Tributo (t=10)',
+      tag: 'CHOQUE',
+      title: 'Cunha tributária: receita fiscal vs. peso morto',
+      body: [
+        'Substituindo o teto por um tributo específico de R$ 10,00/unid., abre-se uma cunha: o comprador paga $P_c = \\text{R\\$ } 40,00$ e o produtor recebe $P_v = \\text{R\\$ } 30,00$.',
+        'A quantidade recua de 50 para 40 mil. O governo arrecada $10 \\times 40 = \\text{R\\$ } 400\\text{ mil}$ (retângulo que permanece no bem-estar social para financiar serviços públicos).',
+        'Porém, as 10 mil unidades entre 40 e 50 não pagam imposto nem geram excedente: formam um Peso Morto de $(10 \\times 10)/2 = \\text{R\\$ } 50\\text{ mil}$.',
+      ],
+      predictionGate: {
+        id: 'pred-l04-gate-imposto',
+        question: 'Ao cobrar um imposto de R$ 10,00 por unidade sobre esse mercado, a perda total de EC + EP dos agentes privados é:',
+        options: [
+          {
+            id: 'a',
+            label: 'Maior que a arrecadação do governo — a diferença exata é o Peso Morto.',
+            correct: true,
+            whyWrong: '',
+            reasoning: 'EC + EP cai de R$ 1.250 mil para R$ 800 mil (−R$ 450 mil), enquanto o fisco arrecada R$ 400 mil. Os R$ 50 mil restantes são o peso morto.',
+          },
+          {
+            id: 'b',
+            label: 'Exatamente igual à arrecadação do governo (soma zero, sem perda de eficiência).',
+            correct: false,
+            whyWrong: 'Só não há peso morto quando oferta ou demanda é perfeitamente inelástica (ou num tributo lump-sum).',
+            reasoning: 'Como Q cai de 50 para 40 mil, as 10 mil unidades que somem não geram receita fiscal para o Estado.',
+          },
+          {
+            id: 'c',
+            label: 'Menor que a arrecadação, porque o imposto cria valor novo na economia.',
+            correct: false,
+            whyWrong: 'Um tributo em mercado sem externalidades não amplia a torta; ele transfere parte e perde um triângulo.',
+            reasoning: 'Apenas impostos corretivos de externalidades negativas (Pigou) reduzem peso morto preexistente.',
+          },
+          {
+            id: 'd',
+            label: 'Totalmente paga pelos consumidores, elevando o preço de R$ 35 para R$ 45.',
+            correct: false,
+            whyWrong: 'Com inclinações iguais (0,5 e 0,5), a carga econômica divide-se meio a meio: Pc = R$ 40 (+5) e Pv = R$ 30 (−5).',
+            reasoning: 'A incidência depende das elasticidades relativas de oferta e demanda.',
+          },
+        ],
+      },
+      changes: [
+        { kind: 'change', text: 'Teto removido; Tributo t = R$ 10,00/unid.' },
+        { kind: 'change', text: 'Pc = R$ 40,00 | Pv = R$ 30,00 | Q = 40 mil' },
+        { kind: 'add', text: 'Receita = R$ 400 mil | Peso Morto = R$ 50 mil' },
+      ],
+      unlocksLearnIndex: 4,
+      params: { ...BASE, unitTax: 10 },
+      visibility: {
+        mode: 'split',
+        showDemand: true,
+        showSupply: true,
+        showEquilibrium: true,
+        showSurplus: true,
+        ghostParams: { ...BASE },
+        ghostLabel: 'E*',
+        visibleKpis: KPI_ALL,
+      },
+    },
+    {
+      number: 8,
+      shortLabel: 'Tributo dobra',
+      tag: 'CHOQUE',
+      title: 'Dobrar a alíquota quadruplica o peso morto',
+      body: [
+        'Observe o que ocorre ao dobrar o tributo de R$ 10,00 para R$ 20,00: a quantidade encolhe para 30 mil ($P_c = \\text{R\\$ } 45$, $P_v = \\text{R\\$ } 25$).',
+        'A base e a altura do triângulo de perda dobram ao mesmo tempo, fazendo o Peso Morto saltar de R$ 50 mil para $(20 \\times 20)/2 = \\text{R\\$ } 200\\text{ mil}$ (4× maior!).',
+        'Ao mesmo tempo, a arrecadação cresce bem menos (de R$ 400 mil para R$ 600 mil), ilustrando a lógica da Curva de Laffer para alíquotas muito elevadas.',
+      ],
+      changes: [
+        { kind: 'change', text: 'Tributo: R$ 10,00 → R$ 20,00 (2×)' },
+        { kind: 'change', text: 'Peso Morto: R$ 50 mil → R$ 200 mil (4×)' },
+      ],
+      selfExplain: {
+        question: 'Por que o peso morto cresce com o quadrado da alíquota (t²) em curvas lineares?',
+        hint: 'A área do triângulo é ½ × base (t) × altura (ΔQ). Como ΔQ também é proporcional a t, o peso morto é proporcional a t × t = t².',
+      },
+      params: { ...BASE, unitTax: 20 },
+      visibility: {
+        mode: 'chart-only',
+        showDemand: true,
+        showSupply: true,
+        showEquilibrium: true,
+        showSurplus: true,
+        ghostParams: { ...BASE, unitTax: 10 },
+        ghostLabel: 't=10',
+        visibleKpis: KPI_ALL,
+      },
+    },
+    {
+      number: 9,
+      shortLabel: 'Fórmulas',
+      tag: 'FÓRMULA',
+      title: 'A geometria completa do bem-estar',
+      body: [
+        'Guarde a régua gráfica para provas: $EC$ e $EP$ em curvas lineares são triângulos (ou trapézios sob teto), a arrecadação é o retângulo $t \\times Q$ e o Peso Morto é $\\frac{1}{2} \\times (BMg - CMg) \\times (Q^* - Q)$.',
+        'Quanto mais elásticas forem a demanda e a oferta, maior é o encolhimento $\\Delta Q$ e maior é o peso morto de qualquer intervenção.',
+        'Avance para a aba “Brinque” para testar inclinações elásticas vs. inelásticas, tetos e tributos.',
+      ],
+      params: { ...BASE, unitTax: 10 },
+      visibility: {
+        mode: 'chart-only',
+        showDemand: true,
+        showSupply: true,
+        showEquilibrium: true,
+        showSurplus: true,
+        showFormulaCard: true,
+        ghostParams: { ...BASE },
+        ghostLabel: 'E*',
+        visibleKpis: KPI_ALL,
+      },
+    },
+  ],
+  playground: {
+    intro:
+      'Altere as inclinações de demanda e oferta para ver como a elasticidade afeta o tamanho dos excedentes e teste tetos de preço ou alíquotas tributárias.',
+    sliders: [
+      {
+        param: 'demandChoke',
+        label: 'Disposição máxima a pagar',
+        min: 40,
+        max: 70,
+        step: 2,
+        unit: 'R$',
+        help: 'Intercepto vertical da demanda (BMg da 1ª unidade).',
+        role: 'demand',
+      },
+      {
+        param: 'demandSlope',
+        label: 'Inclinação da demanda',
+        min: 0.2,
+        max: 1.0,
+        step: 0.1,
+        help: 'Menor inclinação = demanda mais elástica (maior peso morto de impostos).',
+        role: 'demand',
+      },
+      {
+        param: 'supplySlope',
+        label: 'Inclinação da oferta (CMg)',
+        min: 0.2,
+        max: 1.0,
+        step: 0.1,
+        help: 'Menor inclinação = oferta mais elástica.',
+        role: 'supply',
+      },
+      {
+        param: 'unitTax',
+        label: 'Tributo por unidade (t)',
+        min: 0,
+        max: 30,
+        step: 2,
+        unit: 'R$',
+        help: 'Abre cunha entre Pc e Pv e cria peso morto proporcional a t².',
+        role: 'neutral',
+      },
+      {
+        param: 'priceCap',
+        label: 'Teto de preço (0 = desligado)',
+        min: 0,
+        max: 40,
+        step: 5,
+        unit: 'R$',
+        help: 'Ativo quando maior que 0 e menor que P* (com tributo zerado).',
+        role: 'neutral',
+      },
+    ],
+  },
+  fading: {
+    worked: {
+      scenario:
+        'Exemplo resolvido: em um mercado competitivo com demanda inversa P = 80 − Q e custo marginal P = 20 + Q (Q em mil unidades), calcule o equilíbrio eficiente, os excedentes (EC e EP) e o peso morto de um imposto t = R$ 12/unidade.',
+      steps: [
+        {
+          label: '1. Equilíbrio competitivo (BMg = CMg)',
+          detail: 'Iguale 80 − Q = 20 + Q ⇒ 2Q = 60 ⇒ Q* = 30 mil e P* = 80 − 30 = R$ 50.',
+          result: 'Q* = 30 mil | P* = R$ 50',
+        },
+        {
+          label: '2. Excedentes no ótimo alocativo',
+          detail: 'EC = ½ × (80 − 50) × 30 = 450; EP = ½ × (50 − 20) × 30 = 450.',
+          result: 'Bem-estar máximo = R$ 900 mil',
+        },
+        {
+          label: '3. Quantidade com imposto t = 12 e Peso Morto',
+          detail: '80 − Q = 20 + Q + 12 ⇒ 2Q = 48 ⇒ Q_t = 24 mil. Perda ΔQ = 6 mil; DWL = ½ × 12 × 6.',
+          result: 'Peso Morto = R$ 36 mil',
+        },
+      ],
+    },
+    guided: {
+      scenario:
+        'Com lacunas: considere demanda P = 100 − Q e oferta P = 10 + 0,5Q. Um tributo unitário de t = R$ 15 é criado. Complete:',
+      gaps: [
+        {
+          id: 'l04-g1',
+          promptBefore: 'Sem imposto: 100 − Q = 10 + 0,5Q ⇒ 1,5Q = 90 ⇒ Q* = ',
+          promptAfter: ' mil unidades (com P* = R$ 40).',
+          answer: '60',
+          hint: 'Divida 90 por 1,5.',
+        },
+        {
+          id: 'l04-g2',
+          promptBefore: 'Com t = 15: 100 − Q = 25 + 0,5Q ⇒ Q_t = 50 mil. O Peso Morto é ½ × 15 × (60 − 50) = R$ ',
+          promptAfter: ' mil.',
+          answer: '75',
+          hint: 'Multiplique 0,5 × 15 × 10.',
+        },
+      ],
+    },
+    independent: {
+      scenario:
+        'Sua vez: um serviço regulado tem demanda inversa P = 70 − 0,5Q e oferta competitiva P = 10 + 0,5Q (Q em mil). Se um tributo de R$ 20 por unidade for instituído, qual será o novo preço pago pelo consumidor (Pc) e o Peso Morto gerado (em R$ mil)?',
+      questionPrice: 'Preço pago pelo consumidor Pc (R$)',
+      expectedPrice: 50,
+      questionQty: 'Peso Morto gerado (R$ mil)',
+      expectedQty: 200,
+      solutionSteps: [
+        'Sem tributo: 70 − 0,5Q = 10 + 0,5Q ⇒ Q* = 60 mil e P* = R$ 40.',
+        'Com t = 20: 70 − 0,5Q = 10 + 0,5Q + 20 ⇒ Q_t = 40 mil.',
+        'Preço ao comprador: Pc = 70 − 0,5(40) = R$ 50,00 (vendedor recebe Pv = R$ 30,00).',
+        'Peso Morto = ½ × t × (Q* − Q_t) = 0,5 × 20 × (60 − 40) = R$ 200 mil.',
+      ],
+    },
+  },
+  quiz: [
+    {
+      id: 'l04-q01',
+      kind: 'mcq',
+      topic: 'Eficiência Produtiva e Alocativa',
+      source: 'CEBRASPE — ANATEL (Especialista em Regulação)',
+      prompt:
+        'A respeito dos conceitos microeconômicos de eficiência produtiva, eficiência alocativa e ótimo de Pareto, assinale a opção correta.',
+      options: [
+        {
+          id: 'a',
+          label: 'Toda alocação que apresenta eficiência produtiva sobre a Fronteira de Possibilidades de Produção (FPP) garante automaticamente eficiência alocativa.',
+          correct: false,
+          whyWrong: 'Produzir apenas um bem indesejado sem desperdício técnico está sobre a FPP (eficiência produtiva), mas viola a eficiência alocativa.',
+          reasoning: 'Eficiência produtiva é condição necessária, porém não suficiente, para a eficiência alocativa.',
+        },
+        {
+          id: 'b',
+          label: 'A eficiência alocativa ocorre na quantidade em que o benefício marginal social iguala o custo marginal de produção (P = CMg), maximizando o excedente total.',
+          correct: true,
+          whyWrong: '',
+          reasoning: 'Quando P = BMg = CMg, todas as unidades cujo valor para os consumidores supera o custo de oportunidade dos insumos foram produzidas.',
+        },
+        {
+          id: 'c',
+          label: 'Uma alocação é eficiente no sentido de Pareto apenas quando a renda total da economia está dividida de forma igualitária entre os cidadãos.',
+          correct: false,
+          whyWrong: 'O critério de Pareto não faz comparações interpessoais de equidade: uma distribuição muito desigual pode ser Pareto-eficiente.',
+          reasoning: 'Pareto avalia apenas se ainda existem ganhos mútuos inexplorados sem prejudicar ninguém.',
+        },
+        {
+          id: 'd',
+          label: 'A eficiência produtiva exige que o preço de venda seja fixado igual ao custo fixo médio da indústria.',
+          correct: false,
+          whyWrong: 'Eficiência produtiva requer minimização de custos para dado nível de produto (operação na fronteira técnica e no mínimo do CMe no longo prazo), não P = CFMe.',
+          reasoning: 'Custo fixo médio decresce continuamente com Q e não define regra de eficiência.',
+        },
+      ],
+    },
+    {
+      id: 'l04-q02',
+      kind: 'mcq',
+      topic: 'Teoremas do Bem-Estar',
+      source: 'FGV — STN (Auditor Federal de Finanças e Controle — Economia)',
+      prompt:
+        'Os dois Teoremas Fundamentais da Economia do Bem-Estar estabelecem a relação formal entre equilíbrios competitivos e eficiência de Pareto. Sobre esses teoremas, é correto afirmar que:',
+      options: [
+        {
+          id: 'a',
+          label: 'o Primeiro Teorema afirma que qualquer equilíbrio competitivo garante simultaneamente eficiência de Pareto e distribuição equitativa de renda.',
+          correct: false,
+          whyWrong: 'O 1º Teorema garante eficiência de Pareto (sob mercados completos), mas nada assegura quanto à justiça distributiva.',
+          reasoning: 'A distribuição resultante depende das dotações iniciais de fatores.',
+        },
+        {
+          id: 'b',
+          label: 'o Segundo Teorema demonstra que, sob preferências e tecnologias convexas, qualquer alocação Pareto-eficiente pode ser alcançada como equilíbrio competitivo após transferências lump-sum adequadas.',
+          correct: true,
+          whyWrong: '',
+          reasoning: 'O 2º Teorema permite separar analiticamente eficiência e equidade: redistribuem-se dotações via tributos/transferências lump-sum e deixa-se o sistema de preços alocar recursos.',
+        },
+        {
+          id: 'c',
+          label: 'o Segundo Teorema recomenda o controle direto de preços (tetos tarifários abaixo do custo marginal) como instrumento ótimo de redistribuição.',
+          correct: false,
+          whyWrong: 'Tetos abaixo do CMg distorcem preços relativos e geram peso morto; o 2º Teorema apoia-se em transferências lump-sum não distorcivas.',
+          reasoning: 'Distorcer preços relativos viola a igualdade das taxas marginais de substituição e transformação.',
+        },
+        {
+          id: 'd',
+          label: 'o Primeiro Teorema permanece válido mesmo na presença de externalidades de produção e bens públicos puros sem intervenção.',
+          correct: false,
+          whyWrong: 'Externalidades, bens públicos, poder de mercado e assimetria informacional quebram as hipóteses do 1º Teorema.',
+          reasoning: 'Com falhas de mercado, o equilíbrio descentralizado deixa de ser Pareto-eficiente.',
+        },
+      ],
+    },
+    {
+      id: 'l04-q03',
+      kind: 'mcq',
+      topic: 'Excedente do Consumidor',
+      source: 'FGV — SEFAZ-MG (Auditor Fiscal — Economia)',
+      prompt:
+        'Em um mercado competitivo cuja curva de demanda inversa é dada por P = 120 − 2Q, o preço de equilíbrio vigente é P* = R$ 40,00. Caso o preço caia para R$ 30,00 devido a um avanço tecnológico na oferta, a variação no Excedente do Consumidor será de:',
+      options: [
+        {
+          id: 'a',
+          label: '+ R$ 400,00.',
+          correct: false,
+          whyWrong: 'R$ 400 corresponde apenas ao ganho dos consumidores antigos (10 × 40), esquecendo os 5 novos compradores.',
+          reasoning: 'A variação do EC é um trapézio: ganho sobre as 40 unidades antigas mais o triângulo das 5 unidades adicionais.',
+        },
+        {
+          id: 'b',
+          label: '+ R$ 425,00.',
+          correct: true,
+          whyWrong: '',
+          reasoning: 'Em P = 40, Q = 40 e EC₁ = ½ × (120 − 40) × 40 = 1.600. Em P = 30, Q = 45 e EC₂ = ½ × (120 − 30) × 45 = 2.025. Logo, ΔEC = 2.025 − 1.600 = +425.',
+        },
+        {
+          id: 'c',
+          label: '+ R$ 450,00.',
+          correct: false,
+          whyWrong: 'Multiplica a queda de R$ 10 pelas 45 unidades finais como se fosse um retângulo completo.',
+          reasoning: 'As 5 unidades novas (entre 40 e 45) têm disposição a pagar entre R$ 40 e R$ 30, gerando área triangular de ½ × 10 × 5 = 25, e não 50.',
+        },
+        {
+          id: 'd',
+          label: '+ R$ 2.025,00.',
+          correct: false,
+          whyWrong: 'R$ 2.025 é o novo nível total do EC, e não a variação (ΔEC) pedida pelo enunciado.',
+          reasoning: 'É preciso subtrair o excedente inicial de R$ 1.600.',
+        },
+      ],
+    },
+    {
+      id: 'l04-q04',
+      kind: 'mcq',
+      topic: 'Excedente do Produtor e Custos',
+      source: 'CEBRASPE — ANTT (Especialista em Regulação de Serviços de Transportes)',
+      prompt:
+        'Com relação ao Excedente do Produtor (EP) no curto prazo em uma indústria perfeitamente competitiva, assinale a opção correta.',
+      options: [
+        {
+          id: 'a',
+          label: 'O excedente do produtor coincide exatamente com o lucro econômico somente quando os custos fixos são positivos e crescentes.',
+          correct: false,
+          whyWrong: 'Quando há custo fixo (CF > 0), EP = Receita − Custo Variável = Lucro + CF, sendo portanto maior que o lucro.',
+          reasoning: 'EP e lucro só coincidem se o custo fixo for zero.',
+        },
+        {
+          id: 'b',
+          label: 'O excedente do produtor mede a diferença entre a receita total da firma e seu custo variável total, equivalendo à soma do lucro econômico com o custo fixo.',
+          correct: true,
+          whyWrong: '',
+          reasoning: 'Como a integral do custo marginal de 0 a Q é o Custo Variável Total (CV), a área entre P e CMg resulta em RT − CV = Lucro + CF.',
+        },
+        {
+          id: 'c',
+          label: 'Se o preço de mercado cair abaixo do custo total médio, o excedente do produtor torna-se imediatamente negativo.',
+          correct: false,
+          whyWrong: 'Enquanto P superar o custo variável médio mínimo, a firma opera no curto prazo com EP positivo para abater parte do custo fixo.',
+          reasoning: 'O lucro fica negativo quando P < CTMe, mas o EP continua positivo enquanto P > CVMe.',
+        },
+        {
+          id: 'd',
+          label: 'O excedente do produtor corresponde à área situada acima do preço de mercado e abaixo da curva de custo marginal.',
+          correct: false,
+          whyWrong: 'Essa descrição inverte os limites: o EP fica abaixo da linha do preço recebido e acima da curva de custo marginal.',
+          reasoning: 'Cada unidade vendida rende (P − CMg) ≥ 0 até a quantidade ótima Q*.',
+        },
+      ],
+    },
+    {
+      id: 'l04-q05',
+      kind: 'mcq',
+      topic: 'Teto de Preço e Peso Morto',
+      source: 'FGV — CADE (Analista Técnico-Administrativo / Economia)',
+      prompt:
+        'Suponha um mercado competitivo em equilíbrio a P* = R$ 50,00. O governo impõe um preço máximo obrigatório (teto) de R$ 35,00. Considerando curvas de oferta e demanda com inclinações usuais (não extremas), essa política provoca:',
+      options: [
+        {
+          id: 'a',
+          label: 'excesso de oferta, aumento do excedente do consumidor de todos os compradores originais e eliminação do peso morto.',
+          correct: false,
+          whyWrong: 'Teto abaixo do equilíbrio gera escassez (excesso de demanda), não excesso de oferta, além de criar peso morto.',
+          reasoning: 'A R$ 35, Qd > Qo; alguns consumidores antigos ficam inclusive sem o produto.',
+        },
+        {
+          id: 'b',
+          label: 'escassez do bem, transferência parcial de excedente do produtor para consumidores atendidos e perda de peso morto decorrente da redução da quantidade transacionada.',
+          correct: true,
+          whyWrong: '',
+          reasoning: 'O corte de produção abaixo de Q* elimina trocas em que BMg > CMg, gerando peso morto e racionamento por filas ou mercado paralelo.',
+        },
+        {
+          id: 'c',
+          label: 'aumento da quantidade efetivamente comercializada, pois a demanda se expande ao preço menor.',
+          correct: false,
+          whyWrong: 'Embora Qd aumente, Qo diminui, e a quantidade transacionada é limitada pelo menor dos dois lados: min(Qd, Qo) = Qo < Q*.',
+          reasoning: 'Sem subsídio complementar à oferta, menos unidades chegam às prateleiras.',
+        },
+        {
+          id: 'd',
+          label: 'efeito nulo sobre o mercado, uma vez que tetos de preço só são restritivos (binding) quando fixados acima do preço de equilíbrio.',
+          correct: false,
+          whyWrong: 'Inverteu teto com piso: teto é restritivo abaixo de P*; piso (preço mínimo) é que precisa estar acima de P* para ser efetivo.',
+          reasoning: 'Proibir cobrar mais de R$ 35 quando o mercado cobra R$ 50 restringe imediatamente o preço.',
+        },
+      ],
+    },
+    {
+      id: 'l04-q06',
+      kind: 'mcq',
+      topic: 'Tributação e Peso Morto',
+      source: 'FGV — Receita Federal (Auditor-Fiscal)',
+      prompt:
+        'Considere um mercado com demanda Q_d = 100 − P e oferta Q_o = P − 20. Caso o governo institua um imposto específico de R$ 16,00 por unidade comercializada, a receita tributária arrecadada e o peso morto gerado serão, respectivamente:',
+      options: [
+        {
+          id: 'a',
+          label: 'R$ 512,00 e R$ 64,00.',
+          correct: true,
+          whyWrong: '',
+          reasoning: 'Sem imposto: 100 − P = P − 20 ⇒ P* = 60 e Q* = 40. Com t = 16: Pc − Pv = 16 e 100 − Pc = Pv − 20 ⇒ Pc = 68, Pv = 52 e Q_t = 32. Receita = 16 × 32 = 512; Peso Morto = ½ × 16 × (40 − 32) = 64.',
+        },
+        {
+          id: 'b',
+          label: 'R$ 640,00 e R$ 0,00.',
+          correct: false,
+          whyWrong: 'Calculou a receita multiplicando t = 16 pela quantidade original Q* = 40, ignorando que o imposto encolhe a base para 32.',
+          reasoning: 'O encolhimento de 8 unidades é justamente a causa do peso morto de R$ 64.',
+        },
+        {
+          id: 'c',
+          label: 'R$ 512,00 e R$ 128,00.',
+          correct: false,
+          whyWrong: 'Esqueceu de dividir por 2 na fórmula da área do triângulo de Harberger (16 × 8 = 128 em vez de ½ × 16 × 8 = 64).',
+          reasoning: 'O peso morto em curvas lineares é sempre metade do produto cunha × redução de quantidade.',
+        },
+        {
+          id: 'd',
+          label: 'R$ 256,00 e R$ 64,00.',
+          correct: false,
+          whyWrong: 'Dividiu indevidamente a receita tributária por 2; a arrecadação é um retângulo (t × Q_t = 16 × 32 = 512).',
+          reasoning: 'Triângulo é o peso morto; arrecadação fiscal é retangular.',
+        },
+      ],
+    },
+    {
+      id: 'l04-q07',
+      kind: 'mcq',
+      topic: 'Elasticidades e Triângulo de Harberger',
+      source: 'CEBRASPE — ANEEL (Especialista em Regulação de Serviços Públicos de Energia)',
+      prompt:
+        'Segundo a teoria da tributação ótima (regra da elasticidade inversa de Ramsey e fórmula de Harberger), o peso morto provocado por um imposto específico sobre o consumo de determinado bem será tanto MENOR quanto:',
+      options: [
+        {
+          id: 'a',
+          label: 'mais elásticas forem simultaneamente as curvas de oferta e de demanda do bem.',
+          correct: false,
+          whyWrong: 'Curvas muito elásticas sofrem forte contração de quantidade (ΔQ grande), maximizando o peso morto.',
+          reasoning: 'Se compradores e vendedores fogem facilmente da transação, muitas trocas desaparecem.',
+        },
+        {
+          id: 'b',
+          label: 'mais inelásticas forem as curvas de oferta e(ou) de demanda, pois menor será o desvio da quantidade transacionada em relação ao equilíbrio eficiente.',
+          correct: true,
+          whyWrong: '',
+          reasoning: 'O peso morto depende da redução de quantidade transacionada: no limite, se oferta ou demanda for perfeitamente inelástica, ΔQ = 0 e o peso morto é zero.',
+        },
+        {
+          id: 'c',
+          label: 'maior for a alíquota do tributo, uma vez que o peso morto decresce proporcionalmente ao quadrado da alíquota.',
+          correct: false,
+          whyWrong: 'O peso morto CRESCE (e não decresce) proporcionalmente ao quadrado da alíquota (t²).',
+          reasoning: 'Triplicar a alíquota multiplica o peso morto por cerca de nove vezes.',
+        },
+        {
+          id: 'd',
+          label: 'maior for a parcela legal da obrigação tributária atribuída aos produtores em vez dos consumidores.',
+          correct: false,
+          whyWrong: 'A incidência estatutária (quem recolhe a guia) é irrelevante para o equilíbrio real e para o peso morto.',
+          reasoning: 'Tanto a divisão do ônus quanto o peso morto dependem exclusivamente das elasticidades.',
+        },
+      ],
+    },
+    {
+      id: 'l04-q08',
+      kind: 'mcq',
+      topic: 'Escala Quadrática do Peso Morto e Curva de Laffer',
+      source: 'FGV — SEFAZ-RJ (Auditor Fiscal da Receita Estadual)',
+      prompt:
+        'Em um mercado competitivo com curvas lineares de oferta e demanda, o governo decide triplicar a alíquota de um imposto unitário pequeno (sem zerar o mercado). Como resultado dessa medida:',
+      options: [
+        {
+          id: 'a',
+          label: 'tanto a arrecadação tributária quanto o peso morto triplicam exatamente.',
+          correct: false,
+          whyWrong: 'Como a quantidade tributada diminui, a arrecadação cresce menos que 3 vezes, enquanto o peso morto cresce muito mais que 3 vezes.',
+          reasoning: 'Receita = t × Q(t) (sublinear); DWL ∝ t² (quadrático).',
+        },
+        {
+          id: 'b',
+          label: 'o peso morto torna-se nove vezes maior, enquanto a arrecadação cresce menos que três vezes (podendo até cair se a alíquota ultrapassar o pico da Curva de Laffer).',
+          correct: true,
+          whyWrong: '',
+          reasoning: 'Triplicar t multiplica tanto a base (cunha fiscal t) quanto a altura (queda ΔQ) do triângulo por 3: 3 × 3 = 9× de peso morto.',
+        },
+        {
+          id: 'c',
+          label: 'o peso morto permanece constante, pois depende apenas das inclinações das curvas e não da alíquota.',
+          correct: false,
+          whyWrong: 'DWL = t² / [2(b + d)]: depende inversamente da soma das inclinações e quadraticamente de t.',
+          reasoning: 'A alíquota entra elevada ao quadrado no numerador.',
+        },
+        {
+          id: 'd',
+          label: 'a arrecadação multiplica-se por nove e o peso morto triplica.',
+          correct: false,
+          whyWrong: 'Inverteu o comportamento quadrático do peso morto com o comportamento da receita.',
+          reasoning: 'Quem escala com t² é o peso morto, não a receita.',
+        },
+      ],
+    },
+    {
+      id: 'l04-q09',
+      kind: 'mcq',
+      topic: 'Preço Mínimo (Piso) e Excedentes',
+      source: 'CEBRASPE — BACEN (Analista do Banco Central — Economia)',
+      prompt:
+        'Caso o governo estabeleça um preço mínimo obrigatório (piso) ACIMA do preço de equilíbrio competitivo, sem adquirir o excedente de produção, verifica-se:',
+      options: [
+        {
+          id: 'a',
+          label: 'aumento inequívoco do bem-estar social total, dado que o ganho dos produtores supera a perda dos consumidores.',
+          correct: false,
+          whyWrong: 'Como Q negociada cai abaixo de Q*, a perda de EC supera o eventual ganho de EP, reduzindo o bem-estar total.',
+          reasoning: 'Nenhuma política que reduza trocas em um mercado sem falhas pode superar o bem-estar de E*.',
+        },
+        {
+          id: 'b',
+          label: 'excesso de oferta, contração da quantidade demandada (que passa a limitar as vendas) e surgimento de peso morto.',
+          correct: true,
+          whyWrong: '',
+          reasoning: 'Ao preço alto, Qo > Qd; apenas Qd (< Q*) é vendida, transferindo parte do EC aos vendedores que conseguem escoar sua produção e gerando peso morto.',
+        },
+        {
+          id: 'c',
+          label: 'excesso de demanda e formação de filas de consumidores dispostos a pagar ágio.',
+          correct: false,
+          whyWrong: 'Filas e ágio são consequências de teto de preço abaixo de P*, não de piso acima de P*.',
+          reasoning: 'No piso acima de P*, sobram mercadorias encalhadas nos produtores.',
+        },
+        {
+          id: 'd',
+          label: 'manutenção da eficiência de Pareto, pois nenhum produtor é obrigado a vender abaixo de seu custo marginal.',
+          correct: false,
+          whyWrong: 'Na quantidade restrita Qd, há consumidores dispostos a pagar R$ 45 e produtores com CMg de R$ 25 impedidos de fechar negócio a R$ 35.',
+          reasoning: 'Existem trocas Pareto-melhoradoras bloqueadas pela proibição legal de baixar o preço.',
+        },
+      ],
+    },
+    {
+      id: 'l04-q10',
+      kind: 'mcq',
+      topic: 'Critério de Pareto vs. Kaldor-Hicks',
+      source: 'CEBRASPE — TCU (Auditor Federal de Controle Externo — Regulação)',
+      prompt:
+        'Na análise regulatória de impacto (AIR) de políticas públicas, frequentemente compara-se o critério estrito de Pareto com o critério de compensação potencial de Kaldor-Hicks. Assinale a opção que distingue corretamente ambos os critérios.',
+      options: [
+        {
+          id: 'a',
+          label: 'Uma mudança é uma melhoria de Pareto se ninguém piora e ao menos um melhora; já é eficiente segundo Kaldor-Hicks se os ganhadores obtêm ganhos suficientes para potencialmente compensar os perdedores e ainda sobrar excedente líquido positivo.',
+          correct: true,
+          whyWrong: '',
+          reasoning: 'Remover um teto ou tarifa protecionista gera perdedores no curto prazo (não é melhoria estrita de Pareto sem compensação efetiva), mas eleva EC + EP (aprovada por Kaldor-Hicks / análise custo-benefício).',
+        },
+        {
+          id: 'b',
+          label: 'Toda melhoria de Kaldor-Hicks é necessariamente uma melhoria estrita de Pareto, mas a recíproca é falsa.',
+          correct: false,
+          whyWrong: 'É exatamente o oposto: toda melhoria de Pareto satisfaz Kaldor-Hicks, mas Kaldor-Hicks admite perdedores não compensados na prática.',
+          reasoning: 'Como a compensação em Kaldor-Hicks é apenas potencial, algum grupo pode terminar pior.',
+        },
+        {
+          id: 'c',
+          label: 'O critério de Kaldor-Hicks exige que a compensação financeira aos perdedores seja efetivamente paga antes da implementação da reforma.',
+          correct: false,
+          whyWrong: 'Se a compensação fosse efetivamente paga sem custo, a política se tornaria uma melhoria estrita de Pareto.',
+          reasoning: 'Kaldor-Hicks baseia-se em compensação hipotética (variação positiva do excedente social agregado).',
+        },
+        {
+          id: 'd',
+          label: 'O critério de Pareto aprova qualquer política cujo peso morto seja menor que a receita arrecadada pelo Estado.',
+          correct: false,
+          whyWrong: 'Se há peso morto positivo partindo de um ótimo, a soma dos ganhos é menor que as perdas, reprovando tanto em Pareto quanto em Kaldor-Hicks.',
+          reasoning: 'Introduzir peso morto reduz o excedente líquido total.',
+        },
+      ],
+    },
+    {
+      id: 'l04-q11',
+      kind: 'mcq',
+      topic: 'Subsídio em Mercado Competitivo sem Externalidades',
+      source: 'FGV — BNDES (Profissional Básico — Economia)',
+      prompt:
+        'Em um mercado perfeitamente competitivo e sem externalidades, o governo concede um subsídio de R$ 10,00 por unidade produzida. Em relação ao equilíbrio eficiente original (Q*), essa medida resulta em:',
+      options: [
+        {
+          id: 'a',
+          label: 'aumento líquido do bem-estar social total, pois tanto o excedente do consumidor quanto o do produtor aumentam.',
+          correct: false,
+          whyWrong: 'Esqueceu de subtrair o custo fiscal do subsídio pago pelos contribuintes, que supera a soma ΔEC + ΔEP.',
+          reasoning: 'O gasto do Tesouro é um retângulo maior que a soma dos trapézios ganhos por consumidores e produtores.',
+        },
+        {
+          id: 'b',
+          label: 'sobreprodução (Q > Q*) de unidades cujo custo marginal excede o benefício marginal dos consumidores, gerando peso morto.',
+          correct: true,
+          whyWrong: '',
+          reasoning: 'Acima de Q*, cada unidade extra custa à sociedade mais (CMg) do que vale para quem a consome (BMg), criando um triângulo de peso morto à direita de Q*.',
+        },
+        {
+          id: 'c',
+          label: 'subprodução (Q < Q*), idêntica à causada por um imposto unitário de R$ 10,00.',
+          correct: false,
+          whyWrong: 'O subsídio reduz o preço ao comprador e eleva o preço ao vendedor, expandindo Q acima de Q*.',
+          reasoning: 'Tributo gera peso morto por subprodução (Q < Q*); subsídio sem externalidade gera peso morto por sobreprodução (Q > Q*).',
+        },
+        {
+          id: 'd',
+          label: 'transferência neutra (lump-sum) dos contribuintes para o setor, com peso morto nulo.',
+          correct: false,
+          whyWrong: 'Por depender da quantidade comprada/vendida, o subsídio por unidade altera preços marginais e distorce escolhas.',
+          reasoning: 'Transferência lump-sum independe da quantidade consumida ou produzida.',
+        },
+      ],
+    },
+    {
+      id: 'l04-q12',
+      kind: 'open',
+      topic: 'Síntese: Eficiência, Teoremas do Bem-Estar e Regulação',
+      prompt:
+        'Discursiva de concurso (sem consultar): diferencie eficiência produtiva, eficiência alocativa e ótimo de Pareto, e explique, à luz do 2º Teorema do Bem-Estar, por que economistas preferem transferências diretas de renda (como tarifa social focalizada ou transferência monetária) a congelar artificialmente o preço de mercado abaixo do custo marginal.',
+      sampleAnswer:
+        'Eficiência produtiva significa produzir sem desperdício técnico, ao menor custo possível (sobre a FPP). Eficiência alocativa exige produzir a quantidade em que o benefício marginal dos consumidores iguala o custo marginal social (P = BMg = CMg), maximizando a soma dos excedentes do consumidor e do produtor. Ótimo de Pareto é um estado em que não é possível melhorar alguém sem piorar ao menos outro indivíduo. Pelo 2º Teorema do Bem-Estar, objetivos distributivos devem ser buscados por transferências diretas (lump-sum) sem distorcer preços relativos: congelar o preço geral abaixo do CMg desestimula a oferta, gera filas/escassez, beneficia inclusive quem tem alta renda e destrói bem-estar na forma de peso morto.',
+      rubric: [
+        'Diferenciou eficiência produtiva (menor custo / sobre a FPP) de eficiência alocativa (P = BMg = CMg)',
+        'Definiu ótimo de Pareto e observou que ele não implica igualdade distributiva',
+        'Citou o 2º Teorema do Bem-Estar (separação entre eficiência via preços e equidade via transferências)',
+        'Explicou que o teto geral abaixo do CMg contrai a oferta e cria escassez e peso morto',
+      ],
+    },
+  ],
+  misconceptionIds: ['m-eficiencia-igualdade', 'm-tabelar-resolve', 'm-imposto-recolhe'],
+  brazilCase: {
+    title: 'Leilões de energia elétrica (ANEEL/CCEE) e a captura de excedente para a tarifa residencial',
+    period: '2004–2025',
+    paragraphs: [
+      'No Setor Elétrico Brasileiro, a contratação de energia para mais de 85 milhões de unidades consumidoras atendidas pelas distribuidoras ocorre por leilões reversos (menor tarifa por MWh) no Ambiente de Contratação Regulada (ACR), coordenados pela ANEEL e operados pela CCEE com planejamento da EPE.',
+      'A lógica microeconômica é direta: ao colocar projetos eólicos, solares e hidrelétricos para disputar contratos de longo prazo pelo menor preço, a competição aproxima o preço contratado do custo marginal de expansão e transfere a maior parte do ganho de produtividade (especialmente da queda histórica do custo de geração renovável no Nordeste) diretamente para o Excedente do Consumidor via modicidade tarifária.',
+      'Por outro lado, o setor também ilustra os dois alertas desta lição: quando intervenções tentaram represamento tarifário artificial sem cobertura de custos (como na crise hidrológica de 2013–2015) ou quando encargos setoriais (CDE) e tributos acumulam cunhas elevadas na conta de luz, surgem distorções alocativas e peso morto que encarecem o preço final ao consumidor cativo.',
+    ],
+    facts: [
+      {
+        metric: '~85% renovável',
+        label: 'Participação de fontes renováveis (hídrica, eólica, solar e biomassa) na matriz elétrica brasileira, com baixo CMg operacional',
+        source: 'EPE — Balanço Energético Nacional (BEN)',
+        date: '2024',
+      },
+      {
+        metric: '> 60% do consumo',
+        label: 'Parcela do Sistema Interligado Nacional atendida via Ambiente de Contratação Regulada (ACR) por leilões de menor tarifa',
+        source: 'CCEE / ANEEL',
+        date: '2024',
+      },
+      {
+        metric: '~38% a 45%',
+        label: 'Peso médio somado de tributos e encargos setoriais (como a CDE) na tarifa final residencial de energia elétrica',
+        source: 'ANEEL — Painel de Tarifas Residenciais',
+        date: '2024',
+      },
+    ],
+    takeaway:
+      'Leilões competitivos da ANEEL/CCEE ampliam o excedente do consumidor ao puxar preços para perto do custo marginal, enquanto tetos artificiais ou excesso de encargos na tarifa abrem cunhas e geram peso morto.',
+  },
+  feynman: {
+    prompt:
+      'Explique com suas palavras o que são Excedente do Consumidor e Excedente do Produtor, por que o cruzamento P = CMg maximiza o bem-estar social e de onde surge o “peso morto” quando o governo tabela um preço ou cria um imposto alto.',
+    keyPoints: [
+      { id: 'l04-fp-1', text: 'Defini EC (disposição a pagar menos preço) e EP (preço recebido menos custo marginal).' },
+      { id: 'l04-fp-2', text: 'Diferenciei eficiência produtiva (menor custo) de eficiência alocativa (BMg = CMg).' },
+      { id: 'l04-fp-3', text: 'Expliquei que ótimo de Pareto significa ausência de desperdício, não igualdade de renda (1º e 2º Teoremas).' },
+      { id: 'l04-fp-4', text: 'Mostrei que o peso morto nasce das trocas mutuamente vantajosas que deixam de ocorrer (Q < Q*).' },
+      { id: 'l04-fp-5', text: 'Mencionei que o peso morto de um imposto cresce com o quadrado da alíquota e com a elasticidade.' },
+    ],
+    commonPitfalls: [
+      { id: 'l04-fe-1', text: 'Evitei confundir a receita arrecadada pelo governo (transferência) com o triângulo de peso morto.' },
+      { id: 'l04-fe-2', text: 'Evitei afirmar que um teto de preço abaixo do equilíbrio permite que todos comprem mais unidades.' },
+    ],
+  },
+  summary: [
+    'O Excedente do Consumidor (abaixo da demanda) e o Excedente do Produtor (acima do CMg) atingem soma máxima na eficiência alocativa (P = BMg = CMg).',
+    'Ótimo de Pareto mede ausência de desperdício, não justiça social; pelo 2º Teorema do Bem-Estar, redistribuição eficiente usa transferências diretas em vez de distorcer preços.',
+    'Tetos de preço e tributos sobre transações reduzem a quantidade negociada abaixo de Q* e destroem bem-estar em um triângulo de Peso Morto que cresce com t².',
+  ],
+};

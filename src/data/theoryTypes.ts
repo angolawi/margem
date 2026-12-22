@@ -1,9 +1,13 @@
 import type { Domain } from './curriculum';
 import type { QuizOption } from './lessonTypes';
 
-export type TheoryPart = 'I' | 'II' | 'III';
+export type TheoryPart = 'I' | 'II' | 'III' | 'IV';
 
-export type TheoryPartTitle = 'Introdução à Economia' | 'Microeconomia' | 'Macroeconomia';
+export type TheoryPartTitle =
+  | 'Introdução à Economia'
+  | 'Microeconomia'
+  | 'Macroeconomia'
+  | 'Setor Público e Regulação';
 
 export interface TheoryChapterMeta {
   slug: string;
@@ -25,7 +29,17 @@ export type TheoryDiagramId =
   | 'movement-vs-shift'
   | 'market-disequilibrium-adjustment'
   | 'linear-demand-elasticity-revenue'
-  | 'extreme-and-isoelastic-curves';
+  | 'extreme-and-isoelastic-curves'
+  | 'monopoly-vs-competition-dwl'
+  | 'oligopoly-cournot-reaction'
+  | 'goods-rivalry-excludability-matrix'
+  | 'pigouvian-tax-externality'
+  | 'state-evolution-timeline'
+  | 'musgrave-functions-stabilization'
+  | 'principal-agent-regulation-chain'
+  | 'stigler-capture-equilibrium'
+  | 'natural-monopoly-pricing-regimes'
+  | 'price-cap-vs-rate-of-return';
 
 export type TheoryCalloutTone = 'definition' | 'axiom' | 'exam-trap' | 'example';
 

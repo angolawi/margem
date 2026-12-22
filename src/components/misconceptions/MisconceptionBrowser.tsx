@@ -1,9 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Scale } from 'lucide-react';
+import { DOMAIN_LABELS, type Domain } from '@/data/curriculum';
 import { MISCONCEPTIONS } from '@/data/misconceptions';
 
+const FILTER_LABELS: Record<'all' | Domain, string> = {
+  all: 'Todos',
+  micro: 'Micro',
+  macro: 'Macro',
+  regulacao: 'Regulação & Setor Público',
+};
+
 export default function MisconceptionBrowser() {
-  const [domain, setDomain] = useState<'all' | 'micro' | 'macro'>('all');
+  const [domain, setDomain] = useState<'all' | Domain>('all');
 
   const items = useMemo(
     () => MISCONCEPTIONS.filter((m) => domain === 'all' || m.domain === domain),
@@ -23,8 +31,8 @@ export default function MisconceptionBrowser() {
           </p>
         </div>
 
-        <div className="flex gap-1.5 shrink-0">
-          {(['all', 'micro', 'macro'] as const).map((d) => (
+        <div className="flex flex-wrap gap-1.5 shrink-0">
+          {(['all', 'micro', 'macro', 'regulacao'] as const).map((d) => (
             <button
               key={d}
               type="button"
@@ -35,7 +43,7 @@ export default function MisconceptionBrowser() {
                   : 'bg-sheet text-muted border-line-strong hover:text-ink'
               }`}
             >
-              {d === 'all' ? 'Todos' : d}
+              {FILTER_LABELS[d]}
             </button>
           ))}
         </div>
@@ -46,7 +54,7 @@ export default function MisconceptionBrowser() {
           <article key={m.id} id={m.id} className="card-sheet p-5 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded-full bg-panel text-muted">
-                {m.domain === 'micro' ? 'Microeconomia' : 'Macroeconomia'}
+                {DOMAIN_LABELS[m.domain]}
               </span>
               {m.contested && (
                 <span className="inline-flex items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded-full bg-warn-soft border border-warn-line text-warn font-semibold">

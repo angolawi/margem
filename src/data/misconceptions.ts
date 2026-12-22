@@ -126,4 +126,119 @@ export const MISCONCEPTIONS: Misconception[] = [
       viewB: 'Visão clássica / novo-clássica: se a dívida é alta, famílias e empresas antecipam impostos futuros e juros sobem, reduzindo o multiplicador (às vezes abaixo de 1).',
     },
   },
+  {
+    id: 'm-eficiencia-igualdade',
+    domain: 'micro',
+    lessonSlug: 'excedente-e-eficiencia',
+    myth: '“Se uma economia atingiu o Ótimo de Pareto (eficiência alocativa), então a distribuição de renda é justa.”',
+    reality: 'Eficiência de Pareto mede apenas ausência de desperdício nas trocas — uma alocação extremamente desigual ainda pode ser Pareto-eficiente.',
+    explanation:
+      'Se uma única pessoa fosse dona de quase tudo e ninguém pudesse ganhar algo sem tirar um centavo dela, a situação seria Pareto-eficiente. Pelo 2º Teorema do Bem-Estar, questões distributivas exigem políticas públicas específicas (função distributiva).',
+    exampleBr: 'Tarifas de energia eficientes pelo custo marginal convivem com a Tarifa Social de Energia Elétrica para proteger famílias de baixa renda.',
+  },
+  {
+    id: 'm-monopolio-preco-infinito',
+    domain: 'micro',
+    lessonSlug: 'estruturas-de-mercado',
+    myth: '“Como não tem concorrentes, o monopolista pode cobrar qualquer preço que quiser e sempre lucrar mais.”',
+    reality: 'O monopolista é limitado pela curva de demanda: ele sempre opera no trecho elástico (|εd| > 1), onde RMg = CMg.',
+    explanation:
+      'Subir o preço reduz a quantidade vendida. Acima do preço que iguala Receita Marginal ao Custo Marginal, a queda nas vendas destrói mais receita do que a economia de custos.',
+    exampleBr: 'Mesmo detentora de patente exclusiva, uma farmacêutica calcula o teto de disposição a pagar de hospitais e planos antes de precificar.',
+  },
+  {
+    id: 'm-quebrar-monopolio-natural',
+    domain: 'micro',
+    lessonSlug: 'estruturas-de-mercado',
+    myth: '“A melhor solução para qualquer monopólio é sempre dividir a empresa em várias concorrentes pequenas.”',
+    reality: 'Em um monopólio natural (subaditividade de custos), fragmentar a produção eleva o custo médio total para a sociedade.',
+    explanation:
+      'Quando os custos fixos de rede são gigantescos frente ao mercado local, duas ou três redes paralelas subutilizadas custam muito mais caro por usuário. Por isso regula-se a tarifa/acesso em vez de duplicar a infraestrutura física.',
+    exampleBr: 'Em vez de três redes de canos de esgoto na mesma rua, o Marco do Saneamento usa leilão pelo contrato e regulação por metas da ANA/agências locais.',
+  },
+  {
+    id: 'm-bem-publico-estatal',
+    domain: 'micro',
+    lessonSlug: 'externalidades-bens-publicos',
+    myth: '“Bem público, em Economia, é qualquer bem ou serviço produzido por uma empresa estatal ou prefeitura.”',
+    reality: 'A classificação econômica depende exclusivamente de não-rivalidade e não-excludibilidade, não de quem é o proprietário.',
+    explanation:
+      'Petróleo vendido por estatal é bem privado (rival e excludente). Já um espetáculo de fogos de artifício financiado por um shopping privado na praia é economicamente um bem público (não-rival e não-excludente).',
+    exampleBr: 'Consultas hospitalares e vagas escolares públicas têm rivalidade quando lotam — são bens semipúblicos/meritórios providos pelo Estado, não bens públicos puros.',
+  },
+  {
+    id: 'm-selecao-adversa-pos-contrato',
+    domain: 'micro',
+    lessonSlug: 'externalidades-bens-publicos',
+    myth: '“Seleção adversa e risco moral são sinônimos para qualquer falta de informação no mercado.”',
+    reality: 'Seleção adversa ocorre ANTES do contrato (informação/tipo oculto); risco moral ocorre DEPOIS do contrato (ação/esforço oculto).',
+    explanation:
+      'Na seleção adversa, o preço médio afasta os bons participantes antes da transação (Akerlof). No risco moral, o contrato assinado altera os incentivos de comportamento porque outra parte absorve o prejuízo.',
+    exampleBr: 'Regras de carência e reajuste por faixa etária da ANS lidam com seleção adversa; coparticipação em exames eletivos mitiga risco moral.',
+  },
+  {
+    id: 'm-poluicao-zero-otima',
+    domain: 'micro',
+    lessonSlug: 'externalidades-bens-publicos',
+    myth: '“O nível economicamente eficiente de uma externalidade negativa (como poluição industrial) é sempre zero.”',
+    reality: 'O ótimo social iguala Benefício Marginal Social ao Custo Marginal Social — zerar emissões quase sempre exigiria parar toda a produção.',
+    explanation:
+      'Eliminar as primeiras toneladas de poluição costuma ser barato e evita grande dano; eliminar o último 0,1% pode custar mais caro que o próprio benefício do produto (remédios, alimentos, energia).',
+    exampleBr: 'Licenciamento ambiental e precificação de carbono buscam internalizar o dano marginal na tomada de decisão, induzindo tecnologias limpas.',
+  },
+  {
+    id: 'm-musgrave-estabilizacao-micro',
+    domain: 'regulacao',
+    lessonSlug: 'governo-estabilizacao-desenvolvimento',
+    myth: '“Tabelar o preço de um alimento específico no supermercado faz parte da função estabilizadora de Musgrave.”',
+    reality: 'A função estabilizadora atua sobre agregados macroeconômicos (demanda agregada, juros, gasto e tributação global), não por micro-tabelamentos.',
+    explanation:
+      'Musgrave formulou a função estabilizadora para manter alto emprego e estabilidade do nível geral de preços via políticas fiscal e monetária. Tabelar um mercado isolado distorce a alocação e gera desabastecimento.',
+    exampleBr: 'No Brasil, a estabilização do nível geral de preços cabe ao regime de metas de inflação (Copom/Selic) coordenado com o resultado fiscal primário.',
+  },
+  {
+    id: 'm-crescimento-igual-desenvolvimento',
+    domain: 'regulacao',
+    lessonSlug: 'governo-estabilizacao-desenvolvimento',
+    myth: '“Basta o PIB crescer alguns anos seguidos para garantir automaticamente o desenvolvimento econômico.”',
+    reality: 'Crescimento é expansão quantitativa do PIB; desenvolvimento exige transformação estrutural, produtividade e melhoria de indicadores sociais.',
+    explanation:
+      'Um boom temporário de exportação de uma commodity bruta eleva o PIB sem necessariamente melhorar educação, saneamento, expectativa de vida ou complexidade produtiva.',
+    exampleBr: 'Durante o “Milagre Econômico” (1968–1973), o PIB brasileiro cresceu ~10% a.a., mas a concentração de renda e carências de saneamento persistiram.',
+  },
+  {
+    id: 'm-monopolio-natural-p-cmg-lucro',
+    domain: 'regulacao',
+    lessonSlug: 'regulacao-monopolio-price-cap',
+    myth: '“Para regular um monopólio natural sem gastar dinheiro público, basta obrigar a concessionária a cobrar P = CMg.”',
+    reality: 'No monopólio natural, o Custo Médio está acima do Custo Marginal (CMe > CMg): cobrar P = CMg gera prejuízo igual ao custo fixo.',
+    explanation:
+      'Sem subsídio direto do Tesouro ou tarifa em duas partes (assinatura fixa + uso variável), a empresa quebraria no First-Best. Por isso agências usam soluções Second-Best (P = CMe, Price-Cap ou Ramsey).',
+    exampleBr: 'Concessões de rodovias e energia sem subsídio orçamentário precisam de tarifas que remunerem tanto a operação quanto o investimento amortizado na rede.',
+  },
+  {
+    id: 'm-price-cap-dispensa-qualidade',
+    domain: 'regulacao',
+    lessonSlug: 'regulacao-monopolio-price-cap',
+    myth: '“Como o Price-Cap (IPCA − X) incentiva a empresa a cortar custos sozinha, a agência reguladora pode fiscalizar menos a qualidade.”',
+    reality: 'É exatamente o oposto: como a empresa fica com o lucro de cada real economizado, surge incentivo a cortar manutenção se a qualidade não for medida e punida.',
+    explanation:
+      'Na regulação pelo custo do serviço (TIR), gastar em manutenção é reembolsado; no Price-Cap, cortar equipe de reparo aumenta o lucro imediato. Por isso todo Price-Cap moderno vem acoplado a metas de qualidade.',
+    exampleBr: 'A ANEEL combina teto tarifário e Fator X com o Fator Q e limites estritos de DEC (duração) e FEC (frequência de apagões), aplicando descontos tarifários se violados.',
+  },
+  {
+    id: 'm-captura-so-corrupcao',
+    domain: 'regulacao',
+    lessonSlug: 'regulacao-monopolio-price-cap',
+    myth: '“Captura regulatória significa apenas corrupção ilegal ou suborno direto de diretores da agência.”',
+    reality: 'Na teoria econômica (Stigler/Laffont-Tirole), a captura ocorre frequentemente por vias legais: assimetria de dados, lobby organizado, porta giratória e captura cognitiva.',
+    explanation:
+      'Mesmo reguladores honestos dependem de estudos técnicos fornecidos pelas próprias empresas reguladas e ouvem diariamente associações setoriais muito bem financiadas, enquanto milhões de consumidores individuais não participam de consultas técnicas.',
+    exampleBr: 'A exigência legal de Análise de Impacto Regulatório (AIR), dados abertos, ouvidoria independente e quarentena remunerada combate a captura informacional e institucional.',
+    contested: {
+      note: 'Debate entre Interesse Público e Escolha Pública',
+      viewA: 'Tradição institucionalista / Interesse Público: com desenho adequado (colegiado, mandatos não coincidentes, controle social), agências corrigem falhas e destravam investimento.',
+      viewB: 'Escola de Chicago / Escolha Pública (Stigler, Tullock): o risco de rent-seeking é permanente; onde houver competição viável (ou leilão pelo mercado), desregular supera regular.',
+    },
+  },
 ];

@@ -79,9 +79,10 @@ export default function TheoryIndexView() {
         <div className="flex items-center gap-1.5 flex-wrap">
           {[
             { key: 'all', label: `Todas as Partes (${THEORY_CHAPTERS.length})` },
-            { key: 'I', label: 'Parte I · Introdução (1)' },
-            { key: 'II', label: 'Parte II · Micro (6)' },
-            { key: 'III', label: 'Parte III · Macro (9)' },
+            ...THEORY_PARTS.map((p) => ({
+              key: p.part,
+              label: `Parte ${p.part} · ${p.title} (${p.chapters.length})`,
+            })),
           ].map((tab) => {
             const active = partFilter === tab.key;
             return (

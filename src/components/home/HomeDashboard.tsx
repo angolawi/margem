@@ -12,14 +12,20 @@ import {
   RotateCw,
   Sparkles,
 } from 'lucide-react';
-import { CURRICULUM, MODULES, getLessonMeta } from '@/data/curriculum';
-import { THEORY_CHAPTERS } from '@/data/theoryCatalog';
+import {
+  CURRICULUM,
+  EDITAL_REGULACAO_LESSON_SLUGS,
+  MODULES,
+  getLessonMeta,
+} from '@/data/curriculum';
+import { EDITAL_REGULACAO_THEORY_SLUGS, THEORY_CHAPTERS } from '@/data/theoryCatalog';
 import { loadState, type UserState } from '@/lib/storage';
 import { isDue } from '@/lib/sm2';
 
 export default function HomeDashboard() {
   const [state, setState] = useState<UserState | null>(null);
   const [showAllTheory, setShowAllTheory] = useState(false);
+  const [editalFilter, setEditalFilter] = useState<'all' | 'edital-regulacao'>('all');
 
   useEffect(() => {
     const sync = () => setState(loadState());
@@ -181,8 +187,43 @@ export default function HomeDashboard() {
         </a>
       </nav>
 
-      {/* Curriculum modules: 00 Marco Zero BEFORE 01 Micro & 02 Macro */}
+      {/* Curriculum modules: 00 Marco Zero BEFORE 01 Micro, 02 Macro & 03 Setor Público/Regulação */}
       <section className="space-y-8">
+        <div className="card-sheet p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="font-mono text-[10.5px] uppercase tracking-wider text-eq font-semibold">
+              Filtro de Trilha de Estudo
+            </div>
+            <p className="text-xs text-muted mt-0.5">
+              Alterne entre o catálogo completo do Margem e o recorte cirúrgico para o programa de{' '}
+              <strong className="text-ink">Microeconomia, Setor Público e Regulação</strong>.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setEditalFilter('all')}
+              className={`px-3 py-1.5 rounded-xl font-mono text-xs border transition-colors ${
+                editalFilter === 'all'
+                  ? 'bg-ink text-sheet border-ink font-semibold'
+                  : 'bg-sheet text-ink-soft border-line-strong hover:bg-panel'
+              }`}
+            >
+              Catálogo Completo ({THEORY_CHAPTERS.length}T + {CURRICULUM.length}L)
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditalFilter('edital-regulacao')}
+              className={`px-3 py-1.5 rounded-xl font-mono text-xs border transition-colors ${
+                editalFilter === 'edital-regulacao'
+                  ? 'bg-eq text-white border-eq font-semibold'
+                  : 'bg-sheet text-eq border-eq-line hover:bg-eq-soft'
+              }`}
+            >
+              Trilha Edital: Economia &amp; Regulação (8T + 8L)
+            </button>
+          </div>
+        </div>
         {/* 00. MARCO ZERO — CAPÍTULOS TEÓRICOS */}
         <div className="space-y-3.5">
           <div className="flex items-end justify-between gap-2 border-b border-demand-line pb-2.5 flex-wrap">
@@ -210,7 +251,12 @@ export default function HomeDashboard() {
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {readyTheory.map((ch) => {
+            {readyTheory
+              .filter(
+                (ch) =>
+                  editalFilter === 'all' || EDITAL_REGULACAO_THEORY_SLUGS.has(ch.slug),
+              )
+              .map((ch) => {
               const done = state?.theory[ch.slug]?.completed;
               const linkedLesson = ch.relatedLessonSlugs[0]
                 ? getLessonMeta(ch.relatedLessonSlugs[0])
@@ -265,53 +311,60 @@ export default function HomeDashboard() {
             })}
           </div>
 
-          {/* Collapsible preview of structured chapters 04–16 */}
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={() => setShowAllTheory((v) => !v)}
-              aria-expanded={showAllTheory}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sheet border border-line-strong text-xs font-mono text-ink-soft hover:bg-panel transition-colors"
-            >
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform ${showAllTheory ? 'rotate-180' : ''}`}
-              />
-              {showAllTheory
-                ? 'Ocultar próximos capítulos teóricos estruturados'
-                : `Ver os próximos ${upcomingTheory.length} capítulos teóricos estruturados (Caps. 04–16: Micro e Macro)`}
-            </button>
+          {/* Collapsible preview of structured upcoming chapters */}
+          {editalFilter === 'all' && upcomingTheory.length > 0 && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowAllTheory((v) => !v)}
+                aria-expanded={showAllTheory}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sheet border border-line-strong text-xs font-mono text-ink-soft hover:bg-panel transition-colors"
+              >
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${showAllTheory ? 'rotate-180' : ''}`}
+                />
+                {showAllTheory
+                  ? 'Ocultar próximos capítulos teóricos estruturados'
+                  : `Ver os próximos ${upcomingTheory.length} capítulos teóricos estruturados (Micro e Macro)`}
+              </button>
 
-            {showAllTheory && (
-              <div className="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {upcomingTheory.map((ch) => (
-                  <div
-                    key={ch.slug}
-                    className="rounded-2xl border border-line bg-panel/45 p-4 flex flex-col justify-between gap-2 opacity-80"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] text-muted">
-                          CAP. {String(ch.chapterNumber).padStart(2, '0')} · PARTE {ch.part}
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-panel border border-line font-mono text-[9.5px] uppercase text-muted">
-                          <Lock className="w-2.5 h-2.5" /> Em breve
-                        </span>
+              {showAllTheory && (
+                <div className="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {upcomingTheory.map((ch) => (
+                    <div
+                      key={ch.slug}
+                      className="rounded-2xl border border-line bg-panel/45 p-4 flex flex-col justify-between gap-2 opacity-80"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] text-muted">
+                            CAP. {String(ch.chapterNumber).padStart(2, '0')} · PARTE {ch.part}
+                          </span>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-panel border border-line font-mono text-[9.5px] uppercase text-muted">
+                            <Lock className="w-2.5 h-2.5" /> Em breve
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-semibold text-ink-soft leading-snug">
+                          {ch.title}
+                        </h3>
+                        <p className="text-xs text-muted line-clamp-2">{ch.subtitle}</p>
                       </div>
-                      <h3 className="text-sm font-semibold text-ink-soft leading-snug">
-                        {ch.title}
-                      </h3>
-                      <p className="text-xs text-muted line-clamp-2">{ch.subtitle}</p>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* 01 & 02 INTERACTIVE MODULES */}
+        {/* 01, 02 & 03 INTERACTIVE MODULES */}
         {MODULES.map((mod) => {
-          const modDone = mod.lessons.filter((l) => state?.lessons[l.slug]?.completed).length;
+          const visibleLessons =
+            editalFilter === 'all'
+              ? mod.lessons
+              : mod.lessons.filter((l) => EDITAL_REGULACAO_LESSON_SLUGS.has(l.slug));
+          if (visibleLessons.length === 0) return null;
+          const modDone = visibleLessons.filter((l) => state?.lessons[l.slug]?.completed).length;
           return (
             <div key={mod.code} className="space-y-3">
               <div className="flex items-end justify-between gap-2 border-b border-line pb-2">
@@ -323,12 +376,12 @@ export default function HomeDashboard() {
                   <p className="text-xs sm:text-sm text-muted mt-0.5">{mod.description}</p>
                 </div>
                 <span className="font-mono text-xs text-muted tabular-nums shrink-0">
-                  {modDone}/{mod.lessons.length} concluídas
+                  {modDone}/{visibleLessons.length} concluídas
                 </span>
               </div>
 
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {mod.lessons.map((lesson) => {
+                {visibleLessons.map((lesson) => {
                   const ready = lesson.status === 'ready';
                   const prog = state?.lessons[lesson.slug];
                   if (!ready) {

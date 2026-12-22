@@ -1,10 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
+import { DOMAIN_LABELS, type Domain } from '@/data/curriculum';
 import { GLOSSARY } from '@/data/glossary';
+
+const FILTER_LABELS: Record<'all' | Domain, string> = {
+  all: 'Todos',
+  micro: 'Micro',
+  macro: 'Macro',
+  regulacao: 'Regulação & Setor Público',
+};
 
 export default function GlossaryBrowser() {
   const [query, setQuery] = useState('');
-  const [domain, setDomain] = useState<'all' | 'micro' | 'macro'>('all');
+  const [domain, setDomain] = useState<'all' | Domain>('all');
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -40,7 +48,7 @@ export default function GlossaryBrowser() {
               className="pl-8 pr-3 py-1.5 rounded-lg bg-sheet border border-line-strong text-xs text-ink"
             />
           </div>
-          {(['all', 'micro', 'macro'] as const).map((d) => (
+          {(['all', 'micro', 'macro', 'regulacao'] as const).map((d) => (
             <button
               key={d}
               type="button"
@@ -51,7 +59,7 @@ export default function GlossaryBrowser() {
                   : 'bg-sheet text-muted border-line-strong hover:text-ink'
               }`}
             >
-              {d === 'all' ? 'Todos' : d}
+              {FILTER_LABELS[d]}
             </button>
           ))}
         </div>
@@ -67,7 +75,7 @@ export default function GlossaryBrowser() {
             <div className="flex items-start justify-between gap-2">
               <h2 className="font-display text-lg font-bold text-ink">{g.term}</h2>
               <span className="font-mono text-[9.5px] uppercase px-2 py-0.5 rounded-full bg-panel text-muted shrink-0">
-                {g.domain}
+                {DOMAIN_LABELS[g.domain]}
               </span>
             </div>
             <p className="text-sm text-ink-soft leading-relaxed">

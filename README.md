@@ -12,23 +12,31 @@ Site estático em português do Brasil para estudar **microeconomia** e **macroe
 - **Vitest** para testes automatizados do motor de simulação e da repetição espaçada
 - **Persistência 100% local** em `localStorage` com exportar/importar JSON (sem backend e sem login)
 
-## 00. Marco Zero — Capítulos Teóricos (Base Vasconcellos)
+## 00. Marco Zero — Capítulos Teóricos (Micro, Macro, Setor Público & Regulação)
 
-Camada de fundamentação teórica tipo livro-texto posicionada **antes** dos laboratórios interativos (`/teoria` e `/teoria/<slug>`), com catálogo estruturado nos 16 capítulos de *Economia: Micro e Macro* (Vasconcellos), deduções algébricas, 6 gráficos analíticos em SVG, quadros comparativos e **26 questões clássicas resolvidas e comentadas alternativa por alternativa (`a`–`e`)** integradas ao algoritmo **SM-2**:
+Camada de fundamentação teórica tipo livro-texto posicionada **antes** dos laboratórios interativos (`/teoria` e `/teoria/<slug>`), com catálogo estruturado em 20 capítulos (Partes I a IV), deduções algébricas, **16 gráficos analíticos em SVG**, quadros comparativos e **71 questões de concurso (FGV e CEBRASPE) resolvidas e comentadas alternativa por alternativa (`a`–`e`)** integradas ao algoritmo **SM-2**:
 
-1. **Cap. 01 — Introdução à Economia** (`/teoria/introducao-a-economia` — escassez, bens livres vs. econômicos, sistemas econômicos, 5 funções do mercado, fluxo circular real/monetário e CPP côncava/lei dos custos crescentes, 8 questões comentadas)
-2. **Cap. 02 — Demanda, Oferta e Equilíbrio de Mercado** (`/teoria/demanda-oferta-equilibrio` — cláusula *coeteris paribus*, efeito substituição + efeito renda, bens normais/inferiores/consumo saciado/Giffen, substitutos na produção, movimento vs. deslocamento e equilíbrio algébrico multivariado, 9 questões comentadas)
-3. **Cap. 03 — Elasticidades** (`/teoria/elasticidades-teoria` — elasticidade pontual e no arco, razão geométrica `AC/BA` na reta vs. funções potência isoelásticas, relação analítica com Receita Total, Lei de Engel e oferta linear pela origem, 9 questões comentadas)
+1. **Cap. 01 — Introdução à Economia** (`/teoria/introducao-a-economia` — escassez, bens livres vs. econômicos, sistemas econômicos, fluxo circular e CPP côncava)
+2. **Cap. 02 — Demanda, Oferta e Equilíbrio de Mercado** (`/teoria/demanda-oferta-equilibrio` — *coeteris paribus*, efeitos substituição/renda, bens normais/inferiores/Giffen e equilíbrio algébrico)
+3. **Cap. 03 — Elasticidades** (`/teoria/elasticidades-teoria` — elasticidade pontual e no arco, razão geométrica `AC/BA`, Receita Total, Lei de Engel e oferta)
+4. **Cap. 07 — Estruturas de Mercado** (`/teoria/estruturas-de-mercado-teoria` — subaditividade de custos, concorrência perfeita, monopólio puro/natural, Índice de Lerner, Cournot, Bertrand, Stackelberg e HHI)
+5. **Cap. 08 — Bem-Estar e Falhas de Mercado** (`/teoria/falhas-de-mercado-bem-estar` — eficiência produtiva vs. alocativa/Pareto, bens públicos/semipúblicos/comuns/clube, Pigou, Coase, seleção adversa e risco moral)
+6. **Cap. 18 — Economia do Setor Público** (`/teoria/economia-setor-publico` — evolução histórica do Estado, funções alocativa/distributiva/estabilizadora de Musgrave, política anticíclica e promoção do desenvolvimento)
+7. **Cap. 19 — O Estado Regulador, Agências e Teorias da Regulação** (`/teoria/estado-regulador-teorias-regulacao` — Art. 174/175 CF/88, Lei Geral das Agências 13.848/2019, AIR, Stigler/Peltzman, Teoria da Captura, Agente-Principal e *hold-up*)
+8. **Cap. 20 — Modelos Regulatórios** (`/teoria/modelos-regulatorios` — tarifação de monopólio natural *first-best*/*second-best*/Ramsey, Custo do Serviço/TIR e efeito Averch-Johnson, *Price-Cap* `IPCA − X`, *Yardstick Competition*, Demsetz e acesso a redes)
 
-Os demais 13 capítulos teóricos (Caps. 04–16: Micro e Macro) já estão estruturados com ementas completas em `src/data/theoryCatalog.ts`.
+Os demais 12 capítulos estruturados do catálogo geral aparecem em `src/data/theoryCatalog.ts`, e a Home oferece filtro direto para a **Trilha Edital: Economia & Regulação (8 capítulos + 8 laboratórios — 100% disponíveis)**.
 
 ## Lições e modelos disponíveis
 
-1. **Escassez, custo de oportunidade e trocas** (`ppf` — Fronteira de Possibilidades de Produção, 9 passos, caso MDIC/Secex 2024)
-2. **Oferta e demanda** (`supply-demand` — equilíbrio linear, excedentes, escassez/excesso e choques, 10 passos, caso café IBGE/CEPEA 2024–2025)
-3. **Elasticidades** (`elasticity` — ponto médio/arco, receita total, renda e cruzada, 10 passos, caso gasolina/etanol/diesel ANP 2024)
-
-As demais 15 lições do currículo aparecem como **Em breve**.
+1. **Escassez, custo de oportunidade e trocas** (`ppf` — Fronteira de Possibilidades de Produção, caso MDIC/Secex 2024)
+2. **Oferta e demanda** (`supply-demand` — equilíbrio linear, excedentes e choques, caso café IBGE/CEPEA 2024–2025)
+3. **Elasticidades** (`elasticity` — ponto médio/arco, receita total, renda e cruzada, caso ANP 2024)
+4. **Excedente e eficiência** (`surplus-efficiency` — eficiência produtiva vs. alocativa, ótimo de Pareto, excedentes e peso morto, caso leilões ACR/ANEEL)
+5. **Estruturas de mercado** (`market-structures` — concorrência perfeita, monopólio, Cournot e HHI, caso aviação ANAC e Guia H/CADE)
+6. **Falhas de mercado: externalidades, bens públicos e assimetria** (`market-failures` — matriz de bens públicos/semipúblicos, imposto/subsídio de Pigou, Coase e seleção adversa/risco moral, caso Marco do Saneamento/ANA e ANS)
+7. **Economia do Setor Público: funções, estabilização e desenvolvimento** (`public-stabilization` — funções de Musgrave, estabilização fiscal/monetária em `DA-OA` e expansão do potencial `Y*` via infraestrutura)
+8. **Estado regulador, agências e modelos regulatórios** (`natural-monopoly-regulation` — monopólio natural livre, *First-Best*, TIR c/ Averch-Johnson e *Price-Cap* `IPCA − X`, caso revisões tarifárias ANEEL/ANTT/ANATEL)
 
 ## Comandos
 

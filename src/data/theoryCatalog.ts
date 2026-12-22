@@ -129,22 +129,41 @@ export const THEORY_CHAPTERS: TheoryChapterMeta[] = [
     domain: 'micro',
     title: 'Estruturas de Mercado: Concorrência, Monopólio e Oligopólio',
     subtitle:
-      'Maximização de lucro (RMg = CMg), ponto de fechamento, equilíbrio de longo prazo, barreiras à entrada, monopólio e mercados concentrados.',
-    readingMin: 24,
-    status: 'coming-soon',
+      'Regra RMg = CMg, concorrência perfeita, monopólio puro e natural (subaditividade), índice de Lerner, Cournot, Bertrand, Stackelberg e concentração (HHI).',
+    readingMin: 26,
+    status: 'ready',
     relatedLessonSlugs: ['estruturas-de-mercado', 'teoria-dos-jogos'],
     syllabusTopics: [
-      'Regra geral RMg = CMg e distância vertical máxima entre Receita Total e Custo Total',
-      'Concorrência perfeita: P = RMg = CMg, fechamento no mínimo do CVMe e lucro normal no longo prazo',
-      'Monopólio: barreiras, ausência de curva de oferta e efeito de tributo fixo (lump-sum)',
-      'Oligopólio e concorrência monopolística: diferenciação de produto e concentração',
+      'Custos econômicos, economias de escala, subaditividade estrita e regra geral RMg = CMg',
+      'Concorrência perfeita: P = RMg = CMg, fechamento no mínimo do CVMe e eficiência no longo prazo',
+      'Monopólio puro e natural, Índice de Lerner, discriminação de preços (1º, 2º e 3º graus) e peso morto',
+      'Oligopólio (Cournot, Bertrand, Stackelberg e colusão/cartel) e índices de concentração CR4 e HHI',
+    ],
+  },
+  {
+    slug: 'falhas-de-mercado-bem-estar',
+    chapterNumber: 8,
+    part: 'II',
+    partTitle: 'Microeconomia',
+    domain: 'micro',
+    title: 'Bem-Estar e Falhas de Mercado: Bens Públicos, Externalidades e Assimetria',
+    subtitle:
+      'Eficiência produtiva e alocativa (Pareto), matriz rivalidade × excludibilidade (bens públicos e semipúblicos), Pigou, Coase, seleção adversa e risco moral.',
+    readingMin: 27,
+    status: 'ready',
+    relatedLessonSlugs: ['externalidades-bens-publicos', 'excedente-e-eficiencia'],
+    syllabusTopics: [
+      'Eficiência produtiva vs. alocativa, Ótimo de Pareto, Teoremas do Bem-Estar e poder de mercado',
+      'Bens privados, públicos puros (carona e regra de Samuelson), semipúblicos/meritórios, comuns e de clube',
+      'Externalidades positivas e negativas: imposto/subsídio de Pigou e Teorema de Coase',
+      'Informação assimétrica: seleção adversa (Akerlof), risco moral, sinalização (Spence) e screening',
     ],
   },
 
-  // PARTE III — MACROECONOMIA (Caps. 8–16)
+  // PARTE III — MACROECONOMIA (Caps. 9–17)
   {
     slug: 'fundamentos-politica-macroeconomica',
-    chapterNumber: 8,
+    chapterNumber: 9,
     part: 'III',
     partTitle: 'Macroeconomia',
     domain: 'macro',
@@ -163,7 +182,7 @@ export const THEORY_CHAPTERS: TheoryChapterMeta[] = [
   },
   {
     slug: 'contabilidade-social',
-    chapterNumber: 9,
+    chapterNumber: 10,
     part: 'III',
     partTitle: 'Macroeconomia',
     domain: 'macro',
@@ -182,7 +201,7 @@ export const THEORY_CHAPTERS: TheoryChapterMeta[] = [
   },
   {
     slug: 'determinacao-renda-keynesiano',
-    chapterNumber: 10,
+    chapterNumber: 11,
     part: 'III',
     partTitle: 'Macroeconomia',
     domain: 'macro',
@@ -201,7 +220,7 @@ export const THEORY_CHAPTERS: TheoryChapterMeta[] = [
   },
   {
     slug: 'lado-monetario-moeda-bacen',
-    chapterNumber: 11,
+    chapterNumber: 12,
     part: 'III',
     partTitle: 'Macroeconomia',
     domain: 'macro',
@@ -220,7 +239,7 @@ export const THEORY_CHAPTERS: TheoryChapterMeta[] = [
   },
   {
     slug: 'analise-is-lm',
-    chapterNumber: 12,
+    chapterNumber: 13,
     part: 'III',
     partTitle: 'Macroeconomia',
     domain: 'macro',
@@ -239,7 +258,7 @@ export const THEORY_CHAPTERS: TheoryChapterMeta[] = [
   },
   {
     slug: 'teoria-da-inflacao',
-    chapterNumber: 13,
+    chapterNumber: 14,
     part: 'III',
     partTitle: 'Macroeconomia',
     domain: 'macro',
@@ -258,7 +277,7 @@ export const THEORY_CHAPTERS: TheoryChapterMeta[] = [
   },
   {
     slug: 'setor-externo-balanco-pagamentos',
-    chapterNumber: 14,
+    chapterNumber: 15,
     part: 'III',
     partTitle: 'Macroeconomia',
     domain: 'macro',
@@ -277,7 +296,7 @@ export const THEORY_CHAPTERS: TheoryChapterMeta[] = [
   },
   {
     slug: 'politica-fiscal-deficit-publico',
-    chapterNumber: 15,
+    chapterNumber: 16,
     part: 'III',
     partTitle: 'Macroeconomia',
     domain: 'macro',
@@ -296,7 +315,7 @@ export const THEORY_CHAPTERS: TheoryChapterMeta[] = [
   },
   {
     slug: 'crescimento-desenvolvimento-harrod-domar',
-    chapterNumber: 16,
+    chapterNumber: 17,
     part: 'III',
     partTitle: 'Macroeconomia',
     domain: 'macro',
@@ -313,7 +332,77 @@ export const THEORY_CHAPTERS: TheoryChapterMeta[] = [
       'Taxa efetiva, taxa garantida e taxa natural de crescimento',
     ],
   },
+
+  // PARTE IV — SETOR PÚBLICO E REGULAÇÃO (Caps. 18–20)
+  {
+    slug: 'economia-setor-publico',
+    chapterNumber: 18,
+    part: 'IV',
+    partTitle: 'Setor Público e Regulação',
+    domain: 'regulacao',
+    title: 'Economia do Setor Público: Funções do Governo, Estabilização e Desenvolvimento',
+    subtitle:
+      'Evolução histórica do papel do Estado, funções alocativa, distributiva e estabilizadora de Musgrave, política anticíclica e promoção do desenvolvimento.',
+    readingMin: 25,
+    status: 'ready',
+    relatedLessonSlugs: ['governo-estabilizacao-desenvolvimento'],
+    syllabusTopics: [
+      'Evolução das funções do Estado: Liberal clássico, Welfare State/Desenvolvimentista e Estado Regulador',
+      'Lei de Wagner, efeito translação e as três funções clássicas de Richard Musgrave',
+      'Papel na estabilização econômica: política fiscal anticíclica, estabilizadores automáticos e metas de inflação',
+      'Promoção do desenvolvimento: infraestrutura, capital humano, inovação e falhas de coordenação',
+    ],
+  },
+  {
+    slug: 'estado-regulador-teorias-regulacao',
+    chapterNumber: 19,
+    part: 'IV',
+    partTitle: 'Setor Público e Regulação',
+    domain: 'regulacao',
+    title: 'O Estado Regulador, Agências Reguladoras, Captura e Agente-Principal',
+    subtitle:
+      'Art. 174/175 da CF/88, criação e governança das agências (Lei 13.848/2019), Teoria Econômica da Regulação (Stigler/Peltzman), Captura e Agente-Principal.',
+    readingMin: 28,
+    status: 'ready',
+    relatedLessonSlugs: ['regulacao-monopolio-price-cap'],
+    syllabusTopics: [
+      'Estado empresário vs. Estado regulador (CF/88, PND, concessões e PPPs)',
+      'Criação das Agências Reguladoras no Brasil, autarquias especiais, autonomia, quarentena e AIR (Lei 13.848/2019)',
+      'Teoria do Interesse Público (Pigou) vs. Teoria Econômica da Regulação (Stigler, Peltzman, Becker) e Teoria da Captura',
+      'Teoria do Agente-Principal na regulação e condicionamentos políticos (inconsistência temporal e hold-up)',
+    ],
+  },
+  {
+    slug: 'modelos-regulatorios',
+    chapterNumber: 20,
+    part: 'IV',
+    partTitle: 'Setor Público e Regulação',
+    domain: 'regulacao',
+    title: 'Modelos Regulatórios: Custo do Serviço, Price-Cap, Yardstick e Demsetz',
+    subtitle:
+      'Tarifação de monopólio natural (first-best, second-best e Ramsey), TIR e efeito Averch-Johnson, Price-Cap (RPI − X), competição por comparação e acesso a redes.',
+    readingMin: 28,
+    status: 'ready',
+    relatedLessonSlugs: ['regulacao-monopolio-price-cap'],
+    syllabusTopics: [
+      'Dilema do monopólio natural: P = CMg com subsídio vs. P = CMe, tarifas em duas partes e preços de Ramsey-Boiteux',
+      'Regulação pelo Custo do Serviço / Taxa Interna de Retorno (TIR) e o viés de sobrecapitalização (Averch-Johnson)',
+      'Regulação por incentivos: Preço-Teto (Price-Cap / RPI − X), Receita-Teto, Fator X e regulação de qualidade',
+      'Yardstick Competition (Shleifer), Franchise Bidding (Demsetz), Essential Facilities (ECPR) e Regulação Responsiva',
+    ],
+  },
 ];
+
+export const EDITAL_REGULACAO_THEORY_SLUGS = new Set<string>([
+  'introducao-a-economia',
+  'demanda-oferta-equilibrio',
+  'elasticidades-teoria',
+  'estruturas-de-mercado-teoria',
+  'falhas-de-mercado-bem-estar',
+  'economia-setor-publico',
+  'estado-regulador-teorias-regulacao',
+  'modelos-regulatorios',
+]);
 
 export const THEORY_PARTS: Array<{
   part: TheoryPart;
@@ -338,6 +427,12 @@ export const THEORY_PARTS: Array<{
     title: 'Macroeconomia',
     description: 'Contabilidade social, determinação keynesiana da renda, moeda, modelo IS-LM, inflação, setor externo, finanças públicas e crescimento.',
     chapters: THEORY_CHAPTERS.filter((c) => c.part === 'III'),
+  },
+  {
+    part: 'IV',
+    title: 'Setor Público e Regulação',
+    description: 'Evolução e funções econômicas do governo (Musgrave), estabilização, desenvolvimento, agências reguladoras, captura, agente-principal e modelos tarifários.',
+    chapters: THEORY_CHAPTERS.filter((c) => c.part === 'IV'),
   },
 ];
 

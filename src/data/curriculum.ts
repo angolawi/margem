@@ -1,4 +1,10 @@
-export type Domain = 'micro' | 'macro';
+export type Domain = 'micro' | 'macro' | 'regulacao';
+
+export const DOMAIN_LABELS: Record<Domain, string> = {
+  micro: 'Microeconomia',
+  macro: 'Macroeconomia',
+  regulacao: 'Setor Público & Regulação',
+};
 
 export interface LessonMeta {
   slug: string;
@@ -62,11 +68,11 @@ export const CURRICULUM: LessonMeta[] = [
     moduleCode: '01',
     moduleTitle: 'Microeconomia',
     title: 'Excedente e eficiência',
-    subtitle: 'Quem ganha em cada troca voluntária e o que significa eficiência alocativa.',
-    durationMin: 11,
+    subtitle: 'Eficiência produtiva vs. alocativa, ótimo de Pareto, excedentes e peso morto.',
+    durationMin: 14,
     level: 'Iniciante',
     stepsCount: 9,
-    status: 'coming-soon',
+    status: 'ready',
   },
   {
     slug: 'controles-preco-impostos',
@@ -101,11 +107,11 @@ export const CURRICULUM: LessonMeta[] = [
     moduleCode: '01',
     moduleTitle: 'Microeconomia',
     title: 'Estruturas de mercado',
-    subtitle: 'Concorrência perfeita, monopólio, oligopólio e concorrência monopolista.',
-    durationMin: 15,
+    subtitle: 'Concorrência perfeita, monopólio natural, oligopólio (Cournot/Bertrand) e HHI.',
+    durationMin: 16,
     level: 'Intermediário',
-    stepsCount: 11,
-    status: 'coming-soon',
+    stepsCount: 10,
+    status: 'ready',
   },
   {
     slug: 'teoria-dos-jogos',
@@ -126,12 +132,12 @@ export const CURRICULUM: LessonMeta[] = [
     domain: 'micro',
     moduleCode: '01',
     moduleTitle: 'Microeconomia',
-    title: 'Externalidades, bens públicos e assimetria',
-    subtitle: 'Quando o preço de mercado deixa custos ou benefícios de fora.',
-    durationMin: 14,
+    title: 'Falhas de mercado: externalidades, bens públicos e assimetria',
+    subtitle: 'Poder de mercado, bens públicos/semipúblicos, Pigou, Coase, seleção adversa e risco moral.',
+    durationMin: 16,
     level: 'Intermediário',
     stepsCount: 10,
-    status: 'coming-soon',
+    status: 'ready',
   },
   {
     slug: 'mercado-de-trabalho',
@@ -252,14 +258,53 @@ export const CURRICULUM: LessonMeta[] = [
     stepsCount: 10,
     status: 'coming-soon',
   },
+
+  // SETOR PÚBLICO E REGULAÇÃO (2)
+  {
+    slug: 'governo-estabilizacao-desenvolvimento',
+    order: 19,
+    domain: 'regulacao',
+    moduleCode: '03',
+    moduleTitle: 'Setor Público e Regulação',
+    title: 'Economia do Setor Público: funções, estabilização e desenvolvimento',
+    subtitle: 'Evolução do Estado, funções de Musgrave, política anticíclica e infraestrutura.',
+    durationMin: 16,
+    level: 'Intermediário',
+    stepsCount: 10,
+    status: 'ready',
+  },
+  {
+    slug: 'regulacao-monopolio-price-cap',
+    order: 20,
+    domain: 'regulacao',
+    moduleCode: '03',
+    moduleTitle: 'Setor Público e Regulação',
+    title: 'Estado regulador, agências e modelos regulatórios',
+    subtitle: 'Captura, agente-principal, monopólio natural, TIR (Averch-Johnson) e Price-Cap (RPI − X).',
+    durationMin: 18,
+    level: 'Avançado',
+    stepsCount: 10,
+    status: 'ready',
+  },
 ];
+
+export const EDITAL_REGULACAO_LESSON_SLUGS = new Set<string>([
+  'escassez-custo-oportunidade',
+  'oferta-e-demanda',
+  'elasticidades',
+  'excedente-e-eficiencia',
+  'estruturas-de-mercado',
+  'externalidades-bens-publicos',
+  'governo-estabilizacao-desenvolvimento',
+  'regulacao-monopolio-price-cap',
+]);
 
 export const MODULES = [
   {
     code: '01',
     domain: 'micro' as Domain,
     title: 'Microeconomia',
-    description: 'Decisões de famílias, empresas e mercados individuais.',
+    description: 'Decisões de famílias, empresas, estruturas de mercado e falhas alocativas.',
     lessons: CURRICULUM.filter((l) => l.domain === 'micro'),
   },
   {
@@ -268,6 +313,13 @@ export const MODULES = [
     title: 'Macroeconomia',
     description: 'Produto, inflação, juros, câmbio e o conjunto da economia.',
     lessons: CURRICULUM.filter((l) => l.domain === 'macro'),
+  },
+  {
+    code: '03',
+    domain: 'regulacao' as Domain,
+    title: 'Setor Público e Regulação',
+    description: 'Funções econômicas do governo, agências reguladoras, captura, incentivos e modelos tarifários.',
+    lessons: CURRICULUM.filter((l) => l.domain === 'regulacao'),
   },
 ];
 

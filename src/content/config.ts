@@ -5,7 +5,7 @@ const lessons = defineCollection({
   schema: z.object({
     slugRef: z.string(),
     title: z.string(),
-    domain: z.enum(['micro', 'macro']),
+    domain: z.enum(['micro', 'macro', 'regulacao']),
     updatedAt: z.string(),
   }),
 });

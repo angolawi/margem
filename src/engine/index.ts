@@ -8,11 +8,21 @@ import type {
 import { supplyDemandModel, formatBRL, formatNum } from './models/supplyDemand';
 import { ppfModel } from './models/ppf';
 import { elasticityModel } from './models/elasticity';
+import { surplusEfficiencyModel } from './models/surplusEfficiency';
+import { marketStructuresModel } from './models/marketStructures';
+import { marketFailuresModel } from './models/marketFailures';
+import { publicStabilizationModel } from './models/publicStabilization';
+import { naturalMonopolyRegulationModel } from './models/naturalMonopolyRegulation';
 
 const registry = new Map<string, SimulationModel<any>>();
 registry.set(supplyDemandModel.id, supplyDemandModel);
 registry.set(ppfModel.id, ppfModel);
 registry.set(elasticityModel.id, elasticityModel);
+registry.set(surplusEfficiencyModel.id, surplusEfficiencyModel);
+registry.set(marketStructuresModel.id, marketStructuresModel);
+registry.set(marketFailuresModel.id, marketFailuresModel);
+registry.set(publicStabilizationModel.id, publicStabilizationModel);
+registry.set(naturalMonopolyRegulationModel.id, naturalMonopolyRegulationModel);
 
 export function getModel(id: string): SimulationModel<any> {
   const model = registry.get(id);
@@ -122,3 +132,8 @@ export * from './types';
 export * from './models/supplyDemand';
 export * from './models/ppf';
 export * from './models/elasticity';
+export * from './models/surplusEfficiency';
+export * from './models/marketStructures';
+export * from './models/marketFailures';
+export * from './models/publicStabilization';
+export * from './models/naturalMonopolyRegulation';

@@ -69,7 +69,7 @@ export function createEmptyState(): UserState {
 const sm2CardSchema = z.object({
   id: z.string(),
   lessonSlug: z.string(),
-  domain: z.enum(['micro', 'macro']),
+  domain: z.enum(['micro', 'macro', 'regulacao']),
   kind: z.enum(['quiz', 'feynman', 'misconception']),
   repetitions: z.number(),
   intervalDays: z.number(),

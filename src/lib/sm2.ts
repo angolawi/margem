@@ -8,12 +8,14 @@
  *   4 = acertei bem
  *   5 = acertei com facilidade
  */
+import type { Domain } from '@/data/curriculum';
+
 export type ReviewQuality = 0 | 1 | 2 | 3 | 4 | 5;
 
 export interface Sm2Card {
   id: string;
   lessonSlug: string;
-  domain: 'micro' | 'macro';
+  domain: Domain;
   kind: 'quiz' | 'feynman' | 'misconception';
   repetitions: number;
   intervalDays: number;

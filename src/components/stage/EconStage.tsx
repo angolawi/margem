@@ -54,6 +54,7 @@ export default function EconStage({
   const areaFill = (role: string) => {
     if (role === 'cs' || role === 'feasible') return 'var(--accent-demand)';
     if (role === 'ps') return 'var(--accent-supply)';
+    if (role === 'dwl' || role === 'shortage') return 'var(--accent-danger)';
     if (role === 'revenue') return 'var(--accent-warn)';
     return 'var(--accent-warn)';
   };

@@ -11,9 +11,9 @@ import {
 import { importStateJson } from '@/lib/storage';
 
 describe('Marco Zero theory chapters integrity', () => {
-  it('defines all 16 Vasconcellos chapters sequentially across Parts I, II, and III', () => {
-    expect(THEORY_CHAPTERS).toHaveLength(16);
-    expect(THEORY_PARTS.map((p) => p.part)).toEqual(['I', 'II', 'III']);
+  it('defines all 20 chapters sequentially across Parts I, II, III, and IV', () => {
+    expect(THEORY_CHAPTERS).toHaveLength(20);
+    expect(THEORY_PARTS.map((p) => p.part)).toEqual(['I', 'II', 'III', 'IV']);
 
     const curriculumSlugs = new Set(CURRICULUM.map((l) => l.slug));
 
@@ -33,6 +33,11 @@ describe('Marco Zero theory chapters integrity', () => {
       'introducao-a-economia',
       'demanda-oferta-equilibrio',
       'elasticidades-teoria',
+      'estruturas-de-mercado-teoria',
+      'falhas-de-mercado-bem-estar',
+      'economia-setor-publico',
+      'estado-regulador-teorias-regulacao',
+      'modelos-regulatorios',
     ]);
 
     for (const meta of readyMeta) {
@@ -82,12 +87,24 @@ describe('Marco Zero theory chapters integrity', () => {
     }
   });
 
-  it('links each of the 3 active interactive lessons back to its Marco Zero chapter', () => {
+  it('links each active interactive lesson back to its Marco Zero chapter', () => {
     expect(getReadyTheoryForLesson('escassez-custo-oportunidade')?.slug).toBe(
       'introducao-a-economia',
     );
     expect(getReadyTheoryForLesson('oferta-e-demanda')?.slug).toBe('demanda-oferta-equilibrio');
     expect(getReadyTheoryForLesson('elasticidades')?.slug).toBe('elasticidades-teoria');
+    expect(getReadyTheoryForLesson('estruturas-de-mercado')?.slug).toBe(
+      'estruturas-de-mercado-teoria',
+    );
+    expect(getReadyTheoryForLesson('externalidades-bens-publicos')?.slug).toBe(
+      'falhas-de-mercado-bem-estar',
+    );
+    expect(getReadyTheoryForLesson('governo-estabilizacao-desenvolvimento')?.slug).toBe(
+      'economia-setor-publico',
+    );
+    expect(getReadyTheoryForLesson('regulacao-monopolio-price-cap')?.slug).toBe(
+      'estado-regulador-teorias-regulacao',
+    );
   });
 
   it('maintains backward compatibility when importing legacy v1 JSON without theory key', () => {

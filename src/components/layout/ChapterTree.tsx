@@ -38,6 +38,7 @@ export default function ChapterTree({
     '00': true,
     '01': true,
     '02': true,
+    '03': true,
   });
   const [showUpcomingTheory, setShowUpcomingTheory] = useState(false);
   const [state, setState] = useState<UserState | null>(null);
@@ -181,7 +182,7 @@ export default function ChapterTree({
                   className="font-mono text-[10px] text-muted hover:text-ink underline-offset-2 hover:underline"
                 >
                   {showUpcomingTheory
-                    ? 'Ocultar caps. 04–16'
+                    ? 'Ocultar caps. em breve'
                     : `+ ${upcomingTheory.length} caps. planejados`}
                 </button>
                 <a

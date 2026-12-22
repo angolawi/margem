@@ -33,10 +33,12 @@ describe('lessons curriculum and quiz integrity', () => {
     }
   });
 
-  it('includes FGV exam questions across the first 3 lessons', () => {
+  it('includes at least 10 FGV or CEBRASPE exam questions across every ready lesson', () => {
     for (const lesson of readyLessons) {
-      const fgvCount = lesson.quiz.filter((q) => q.source?.startsWith('FGV')).length;
-      expect(fgvCount).toBeGreaterThanOrEqual(10);
+      const examCount = lesson.quiz.filter(
+        (q) => q.source?.startsWith('FGV') || q.source?.startsWith('CEBRASPE'),
+      ).length;
+      expect(examCount).toBeGreaterThanOrEqual(10);
     }
   });
 });
