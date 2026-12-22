@@ -6,11 +6,21 @@ import type { TheoryChapterData, TheoryQuestion } from '../theoryTypes';
 import { CAP01_INTRODUCAO } from './cap01Introducao';
 import { CAP02_OFERTA_DEMANDA } from './cap02OfertaDemanda';
 import { CAP03_ELASTICIDADES } from './cap03Elasticidades';
+import { CAP07_ESTRUTURAS_MERCADO } from './cap07EstruturasMercado';
+import { CAP08_FALHAS_MERCADO } from './cap08FalhasMercado';
+import { CAP18_SETOR_PUBLICO } from './cap18SetorPublico';
+import { CAP19_TEORIA_REGULACAO } from './cap19TeoriaRegulacao';
+import { CAP20_MODELOS_REGULATORIOS } from './cap20ModelosRegulatorios';
 
 export const THEORY_BY_SLUG: Record<string, TheoryChapterData> = {
   [CAP01_INTRODUCAO.slug]: CAP01_INTRODUCAO,
   [CAP02_OFERTA_DEMANDA.slug]: CAP02_OFERTA_DEMANDA,
   [CAP03_ELASTICIDADES.slug]: CAP03_ELASTICIDADES,
+  [CAP07_ESTRUTURAS_MERCADO.slug]: CAP07_ESTRUTURAS_MERCADO,
+  [CAP08_FALHAS_MERCADO.slug]: CAP08_FALHAS_MERCADO,
+  [CAP18_SETOR_PUBLICO.slug]: CAP18_SETOR_PUBLICO,
+  [CAP19_TEORIA_REGULACAO.slug]: CAP19_TEORIA_REGULACAO,
+  [CAP20_MODELOS_REGULATORIOS.slug]: CAP20_MODELOS_REGULATORIOS,
 };
 
 export function getTheoryChapterData(slug: string): TheoryChapterData | undefined {

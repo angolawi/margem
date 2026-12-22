@@ -1,5 +1,4 @@
 import type {
-  CurvePoint,
   CurveSpec,
   KpiSpec,
   ModelEvaluateOptions,
